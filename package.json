@@ -1,0 +1,1 @@
+{"description":"Packaging 3D Mockup Studio server edition - login gate, per-user cloud projects, owner customer list","engines":{"node":">=18"},"main":"server.js","name":"packaging-studio-server","private":true,"scripts":{"start":"node server.js","test":"node test/test-server.js && node test/check-client.js"},"version":"1.0.0"}

@@ -1,0 +1,30 @@
+# Packaging 3D Mockup Studio server - Render Blueprint.
+# Deploy notes:
+# - The persistent disk keeps accounts and customer projects across deploys.
+#   Without it, Render's filesystem is ephemeral and all data is lost on
+#   redeploy.
+# - plan: starter ($7/mo) because the free plan sleeps and has no disk.
+# - OWNER_USERNAME must be set in the Render dashboard to the username the
+#   service owner registers with in the studio; only that account can call
+#   /api/admin/users to see the registered customer list.
+# - TOKEN_SECRET is reserved for a future signed-token version; the current
+#   server-side sessions do not require it, but it is declared so it can be
+#   set once in the dashboard and kept stable.
+services:
+  - type: web
+    name: packaging-studio
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: TOKEN_SECRET
+        generateValue: true
+      - key: OWNER_USERNAME
+        sync: false
+    disk:
+      name: packaging-data
+      mountPath: /var/data
+      sizeGB: 1

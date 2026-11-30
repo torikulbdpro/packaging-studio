@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Packaging 3D Mockup Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#e3d3ae;--card:#fff;--ink:#191817;--mut:#554a3a;--line:#bfa87c;--accent:#e8490f;--accent2:#0b6b62;--radius:18px;--shadow:0 2px 12px rgba(74,56,25,.16)}
+@media(prefers-color-scheme:dark){:root{--bg:#131110;--card:#1e1b19;--ink:#f5efe8;--mut:#a8a09a;--line:#332e2a;--accent:#ff6b35}}
+*{box-sizing:border-box}body{margin:0;font-family:"Hind Siliguri","Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,select,input{font:inherit}button{min-height:44px}
+.appheader{background:#111;color:#fff;padding:20px 16px 22px}
+.appheader-inner{max-width:1240px;margin:0 auto;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.appheader h1{font-family:"Plus Jakarta Sans","Hind Siliguri",sans-serif;font-size:28px;line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+@media(min-width:800px){.appheader h1{font-size:36px}}
+.appheader p{color:#d6d0c9;line-height:1.6;margin:0;max-width:640px}
+.auth-box{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.auth-actions{display:flex;gap:8px;flex-shrink:0}
+.auth-note{margin:0;font-size:12px;color:#cfc9c0;line-height:1.5}
+.auth-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none}
+.auth-login{background:#fff;color:#111;border:1.5px solid #fff}
+.auth-register{background:var(--accent);color:#fff;border:1.5px solid var(--accent)}
+.scope-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:6px 0 14px}
+@media(max-width:700px){.scope-grid{grid-template-columns:1fr}}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.scard b{font-size:17px;display:block}.scard span{display:block;color:var(--mut);font-size:13px;line-height:1.5;margin-top:4px}
+.scard.green b{color:#15803d}.scard.amber b{color:#b45309}.scard.red b{color:#b91c1c}
+.wrap{max-width:1240px;margin:0 auto;padding:14px}
+.typebar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.typebtn{flex:1;min-width:110px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 8px;cursor:pointer;text-align:center;box-shadow:var(--shadow)}
+.typebtn.active{border-color:var(--accent);background:#ffdfca;color:#111}
+@media(prefers-color-scheme:dark){.typebtn.active{background:#2a1d16;color:#fff}}
+.typebtn strong{display:block;font-size:15px}.typebtn small{color:var(--mut);font-size:12px}
+.studio{display:grid;grid-template-columns:1fr 380px;gap:14px;align-items:start}
+@media(max-width:900px){.studio{grid-template-columns:1fr}}
+.viewport-card{background:#c9b384;border-radius:20px;overflow:hidden;border:1px solid var(--line);position:relative;box-shadow:var(--shadow)}
+#viewport{height:560px;position:relative;background:radial-gradient(circle at 50% 30%,#fffef9 0%,#e0d0ab 52%,#a68d5f 100%);background-size:cover;background-position:center}
+@media(max-width:700px){#viewport{height:420px}}
+#viewport canvas{display:block;width:100%;height:100%;touch-action:none}
+.view-hint{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.75);color:#fff;padding:7px 10px;border-radius:999px;font-size:12.5px;z-index:5}
+.view-actions{position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;z-index:5;max-width:92%}
+.view-actions button{background:#fff;color:#111;border:0;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13px;min-height:36px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;max-height:2200px;overflow:auto;box-shadow:var(--shadow)}
+.panel h3{margin:20px 0 8px;font-size:15px;letter-spacing:.02em;border-top:1px solid var(--line);padding-top:14px}.panel h3:first-child{margin-top:0;border-top:0;padding-top:0}
+label{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;margin-top:10px;gap:8px}
+input[type=range]{width:100%;accent-color:var(--accent);height:36px}
+input[type=text],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-top:6px}
+input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:13px;min-height:38px}
+.chip.active{background:#111;color:#fff;border-color:#111}
+@media(prefers-color-scheme:dark){.chip.active{background:#fff;color:#111}}
+.btn{width:100%;border:0;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer;margin-top:8px}
+.btn-primary{background:var(--accent);color:#fff}.btn-dark{background:#111;color:#fff}@media(prefers-color-scheme:dark){.btn-dark{background:#fff;color:#111}}
+.btn-teal{background:var(--accent2);color:#fff}.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn-sm{width:auto;padding:8px 12px;font-size:13px;margin-top:0}
+.upload{border:1.8px dashed #a68d5f;border-radius:12px;padding:14px;text-align:center;margin-top:8px;background:#f1e7cf;color:#111}
+@media(prefers-color-scheme:dark){.upload{background:#26211e;color:#fff}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 8px;font-size:20px;line-height:1.2}.card p,.card li{line-height:1.7;color:#3f3a36}@media(prefers-color-scheme:dark){.card p,.card li{color:#d8d0c8}}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}.pill.y{background:#dcfce7;color:#166534}.pill.a{background:#fef3c7;color:#92400e}.pill.n{background:#fee2e2;color:#991b1b}
+#dielineBox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto}
+#dielineBox svg{width:100%;height:auto}
+#fallback2d{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column}
+#fallback2d canvas{max-width:88%;height:auto}
+@media(max-width:700px){table,thead,tbody,tr,th,td{display:block;width:100%!important}tr{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}th{display:none}}
+.progress{height:8px;background:#eee;border-radius:999px;overflow:hidden;margin-top:8px;display:none}.progress i{display:block;height:100%;background:var(--accent);width:0%}
+.small{font-size:13px;color:var(--mut);line-height:1.6}
+.warnbox{display:none;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;margin-top:8px}
+.okbox{display:none;background:#dcfce7;color:#166534;border:1px solid #22c55e;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;margin-top:8px}
+.swatch{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);cursor:pointer;padding:0;min-height:44px}
+.swatch.active{border-color:var(--accent);outline:2px solid var(--accent)}
+.itemrow{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-top:6px}
+.itemrow input{flex:1;border:0;background:transparent;color:var(--ink);font-size:13px;min-width:60px}
+.itemrow button{min-height:34px;padding:4px 8px;font-size:12px}
+.textrow{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-top:6px;font-size:13px}
+.textrow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.textrow button{min-height:32px;padding:4px 8px;font-size:12px}
+</style>
+<style>
+/* ---- Server edition: login gate + account bar ---- */
+#loginGate{position:fixed;inset:0;z-index:99990;background:#171512;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#loginGate .gate-card{background:#fff;color:#191817;border-radius:18px;max-width:420px;width:100%;padding:28px 24px;box-shadow:0 8px 32px rgba(0,0,0,.45)}
+@media(prefers-color-scheme:dark){#loginGate .gate-card{background:#1e1b19;color:#f5efe8}}
+#loginGate h2{margin:0 0 6px;font-size:24px;line-height:1.2}
+#loginGate .gate-sub{margin:0 0 18px;color:#554a3a;font-size:14px;line-height:1.5}
+@media(prefers-color-scheme:dark){#loginGate .gate-sub{color:#a8a09a}}
+#loginGate label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+#loginGate input{width:100%;padding:10px 12px;border:1px solid #bfa87c;border-radius:10px;background:transparent;color:inherit;min-height:44px}
+#loginGate .gate-btn{width:100%;margin-top:18px;background:#e8490f;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;min-height:48px}
+#loginGate .gate-switch{margin-top:14px;text-align:center;font-size:14px}
+#loginGate .gate-switch a{color:#0b6b62;font-weight:700;cursor:pointer;text-decoration:underline}
+#loginGate .gate-msg{min-height:20px;font-size:14px;margin:10px 0 0;color:#b3261e}
+#accountBar{position:fixed;top:10px;right:10px;z-index:9990;background:#111;color:#fff;border-radius:10px;padding:6px 8px 6px 14px;display:none;align-items:center;gap:10px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#accountBar button{background:#e8490f;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;min-height:36px}
+body.gate-locked{overflow:hidden}
+</style>
+</head>
+<body class="gate-locked">
+<div id="loginGate" role="dialog" aria-label="লগইন">
+  <div class="gate-card">
+    <h2 id="gateTitle">লগইন করুন</h2>
+    <p class="gate-sub">Packaging 3D Mockup Studio একটি সার্ভিস — ব্যবহার করতে আপনার অ্যাকাউন্টে লগইন করুন। নতুন হলে রেজিস্টার করুন, আপনার ডিজাইনগুলো আপনার অ্যাকাউন্টেই সেভ থাকবে।</p>
+    <div id="gateNameWrap" style="display:none">
+      <label for="gateName">আপনার নাম</label>
+      <input type="text" id="gateName" autocomplete="name" placeholder="নাম লিখুন">
+    </div>
+    <label for="gateIdentifier">ইউজারনেম অথবা জিমেইল</label>
+    <input type="text" id="gateIdentifier" autocomplete="username" placeholder="ইউজারনেম (a-z, 0-9, _) অথবা জিমেইল">
+    <label for="gatePassword">পাসওয়ার্ড</label>
+    <input type="password" id="gatePassword" autocomplete="current-password" placeholder="কমপক্ষে ৬ অক্ষর">
+    <p class="gate-msg" id="gateMsg"></p>
+    <button class="gate-btn" id="gateSubmit" onclick="gateSubmitForm()">লগইন</button>
+    <p class="gate-switch" id="gateSwitch">অ্যাকাউন্ট নেই? <a onclick="gateSwitchMode('register')">রেজিস্টার করুন</a></p>
+  </div>
+</div>
+<div id="accountBar"><span>লগইন করেছেন: <b id="accName"></b></span><button onclick="doLogout()">লগআউট</button></div>
+<header class="appheader"><div class="appheader-inner">
+<div>
+<h1>Packaging 3D Mockup Studio</h1>
+<p>বক্স, ব্যাগ, পাউচ ও প্যাকেটের 3D মকআপ বানান — প্রতিটা ফেসে আলাদা ডিজাইন বসান, টেক্সট, বারকোড ও QR যোগ করুন, সাইজ বদলান, ডায়লাইন ও ছবি ডাউনলোড করুন। এই টুলটি সার্ভিস হিসেবে দেওয়া হয় — সার্ভিসটি ব্যবহার করতে লগইন করুন, নতুন হলে রেজিস্টার করুন।</p>
+</div>
+<div class="auth-box">
+<nav class="auth-actions" aria-label="অ্যাকাউন্ট">
+<a class="auth-login" href="https://musebd.com/wp-login.php" target="_blank" rel="noopener">লগইন</a>
+<a class="auth-register" href="https://musebd.com/wp-login.php?action=register" target="_blank" rel="noopener">রেজিস্টার</a>
+</nav>
+<p class="auth-note">লগইন পেজটি নতুন ট্যাবে খুলবে</p>
+</div>
+</div></header>
+
+<div class="wrap">
+<div class="scope-grid">
+<div class="scard green"><b>✅ সার্ভিসে আছে — মূল স্টুডিও + নতুন টুল</b><span>3D ভিউয়ার, ফেস-ভিত্তিক আর্টওয়ার্ক, টেক্সট/বারকোড/QR, সাইজ প্রিসেট, ক্যামেরা ও লাইটিং প্রিসেট, ডায়লাইন, প্রজেক্ট সেভ, PNG/JPG/WebM এক্সপোর্ট — লগইন করে এই পেজেই ব্যবহার করা যাবে</span></div>
+<div class="scard amber"><b>⚠️ আংশিক আছে — Scene Builder</b><span>একাধিক প্যাকেজ একসাথে বসিয়ে নাম বদল, ডুপ্লিকেট, ডিলিটসহ প্রেজেন্টেশন বানানো যায়; বড় রেডি-প্রপস লাইব্রেরি এই সার্ভিসের অংশ নয়</span></div>
+<div class="scard red"><b>❌ সার্ভিসে নেই — ৩টি</b><span>ভাঁজ-পড়া রিয়েলিস্টিক পাউচ মডেল, AI লাইফস্টাইল ব্যাকগ্রাউন্ড, PSD স্মার্ট-অবজেক্ট — এগুলোর জন্য আলাদা ব্যবস্থা লাগে, বিস্তারিত নিচে</span></div>
+</div>
+<div class="typebar" id="typeBar">
+<button class="typebtn active" data-type="box"><strong>📦 Box</strong><small>Mailer / Product Box</small></button>
+<button class="typebtn" data-type="bag"><strong>🛍️ Paper Bag</strong><small>Shopping Bag</small></button>
+<button class="typebtn" data-type="tote"><strong>👜 Tote Bag</strong><small>Canvas / Eco Tote</small></button>
+<button class="typebtn" data-type="pouch"><strong>🧃 Pouch</strong><small>Stand-up / Zipper</small></button>
+<button class="typebtn" data-type="packet"><strong>💊 Packet</strong><small>Sachet / Flat Pack</small></button>
+</div>
+
+<div class="studio">
+<div class="viewport-card" id="vpCard">
+<div id="viewport">
+<div id="fallback2d"><canvas id="fallbackCanvas" width="640" height="520"></canvas></div>
+<div class="view-actions">
+<button onclick="resetCam()">↺ Reset View</button>
+<button onclick="toggleRotate()" id="rotBtn">⏸️ Auto-Rotate: ON</button>
+<button onclick="addToScene()">+ Scene-এ যোগ করো</button>
+<button onclick="toggleFullscreen()">⛶ Fullscreen</button>
+</div>
+<div class="view-hint">🖱️ Drag = ঘোরান &nbsp;•&nbsp; Scroll / Pinch = Zoom</div>
+</div>
+<div style="padding:12px 14px;background:var(--card)">
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+<div><strong id="nowTitle">Product Box — 10 × 14 × 6 cm</strong><div class="small" id="nowSub">Matte Finish • Studio Light</div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" onclick="quickExport('png-bg')">⬇ PNG</button><button class="chip" onclick="quickExport('png-clear')">⬇ Transparent</button><button class="chip" onclick="recordVideo()">🎬 Video</button></div>
+</div>
+<div class="chips"><span class="small" style="width:100%">📷 ক্যামেরা অ্যাঙ্গেল প্রিসেট:</span>
+<button class="chip" onclick="setCamPreset('front')">Front</button><button class="chip" onclick="setCamPreset('angle45')">45° Angle</button><button class="chip" onclick="setCamPreset('top')">Top</button><button class="chip" onclick="setCamPreset('side')">Side</button>
+<button class="chip" onclick="exportAnglePack()">📦 ৪ অ্যাঙ্গেল এক্সপোর্ট প্যাক</button></div>
+<p class="small" id="angleMsg">এক্সপোর্ট প্যাকে Front, 45°, Top ও Side — চারটি PNG একটার পর একটা ডাউনলোড হবে। ব্রাউজার একাধিক ডাউনলোডের অনুমতি চাইলে Allow করুন।</p>
+</div>
+<div style="padding:16px;background:var(--card);border-top:1px solid var(--line)">
+<h3 style="margin:0 0 6px">✂️ Dieline Generator — প্রিন্টের জন্য কাটিং লাইন</h3>
+<p class="small">সাইজ বদলালেই ডায়লাইন অটো বদলায়। কালো লাইন = কাট, ড্যাশ লাইন = ভাঁজ/সিল, কমলা = Bleed, সবুজ ড্যাশ = Safe Zone। প্রতিটা প্যানেলে নাম ও মাপ লেখা থাকে।</p>
+<label>মাপের ইউনিট</label>
+<select id="selUnit"><option value="mm">Millimetre (mm)</option><option value="cm" selected>Centimetre (cm)</option><option value="inch">Inch (in)</option></select>
+<div id="dielineBox" style="margin-top:10px"></div>
+<div class="row"><button class="btn btn-dark" onclick="downloadDielineSVG()">⬇ Download SVG Dieline</button><button class="btn btn-primary" onclick="downloadDielinePDF()">⬇ Download PDF Dieline</button></div>
+<p class="small">ফাইনাল প্রিন্টের আগে প্রিন্টার/ডাই-মেকারের কাছে একবার চেক করিয়ে নিন — আঠার ফ্ল্যাপ (Glue Flap) ও কাগজের পুরুত্ব অনুযায়ী 2–3mm অ্যাডজাস্ট লাগতে পারে।</p>
+</div>
+</div>
+
+<aside class="panel">
+<h3>📐 1. সাইজ — Parametric Resizer (cm)</h3>
+<label>Width (W) <span id="wVal">10 cm</span></label><input type="range" id="inpW" min="5" max="18" step="0.5" value="10">
+<label>Height (H) <span id="hVal">14 cm</span></label><input type="range" id="inpH" min="6" max="22" step="0.5" value="14">
+<label>Depth (D) <span id="dVal">6 cm</span></label><input type="range" id="inpD" min="1" max="12" step="0.5" value="6">
+<div class="chips"><span class="small" style="width:100%">রেডিমেড সাইজ প্রিসেট (এক ক্লিকে):</span>
+<button class="chip" onclick="applySizePreset('soap')">🧼 সাবানের বক্স</button>
+<button class="chip" onclick="applySizePreset('tea')">🍵 চা-এর বক্স</button>
+<button class="chip" onclick="applySizePreset('coffeebox')">☕ কফির বক্স</button>
+<button class="chip" onclick="applySizePreset('pouch250')">🧃 কফি পাউচ 250g</button>
+<button class="chip" onclick="applySizePreset('pouch500')">🧃 কফি পাউচ 500g</button>
+<button class="chip" onclick="applySizePreset('snacks')">🍟 স্ন্যাকস প্যাকেট</button>
+<button class="chip" onclick="applySizePreset('shopbag')">🛍️ শপিং ব্যাগ</button>
+<button class="chip" onclick="applySizePreset('tote')">👜 টোট ব্যাগ</button>
+<button class="chip" onclick="applySizePreset('perfume')">🌸 পারফিউম বক্স</button>
+<button class="chip" onclick="applySizePreset('medicine')">💊 ওষুধের বক্স</button></div>
+
+<h3>🖼️ 2. ফেস-ভিত্তিক আর্টওয়ার্ক / UV Mapping</h3>
+<p class="small">আগে ফেস বেছে নিন, তারপর সেই ফেসের ডিজাইন, বেস রঙ ও পজিশন বদলান। বক্সে ৬টি ফেসই আলাদাভাবে দেখা যাবে; ব্যাগ/প্যাকেটে Front ও Back আলাদা, পাউচে Front মূল ফেস।</p>
+<div class="chips" id="faceChips">
+<button class="chip active" data-face="front">Front</button><button class="chip" data-face="back">Back</button><button class="chip" data-face="left">Left</button><button class="chip" data-face="right">Right</button><button class="chip" data-face="top">Top</button><button class="chip" data-face="bottom">Bottom</button></div>
+<div class="upload"><strong id="faceUploadTitle">Front ফেসের ডিজাইন আপলোড করো</strong><br><span class="small" style="color:#666">PNG / JPG / SVG — লাইভ 3D-তে বসবে</span><br><input type="file" id="fileArt" accept="image/*,.svg" style="margin-top:10px;width:100%"></div>
+<div class="warnbox" id="qualityWarn"></div>
+<div class="okbox" id="qualityOk"></div>
+<div class="row"><button class="btn btn-outline btn-sm" onclick="clearFaceArt()">এই ফেসের ডিজাইন সরাও</button><button class="btn btn-outline btn-sm" onclick="copyFaceToAll()">এই ডিজাইন সব ফেসে বসাও</button></div>
+<label>এই ফেসের বেস কালার <span id="faceBaseName">Front</span></label>
+<div class="row"><input type="color" id="inpFaceBase" value="#ffffff"><button class="btn btn-outline btn-sm" onclick="applyBaseToAll()">একই রঙ সব ফেসে</button></div>
+<label>ব্র্যান্ডের নাম (ডিজাইন না থাকলে Front-এ দেখাবে)</label><input type="text" id="inpBrand" value="YOUR BRAND">
+<label>সাব-টেক্সট</label><input type="text" id="inpSub" value="Premium Quality • Net 250g">
+<div class="row"><div><label>টেক্সট কালার (Front)</label><input type="color" id="inpTextCol" value="#111827"></div></div>
+<label>আর্টওয়ার্ক Scale <span id="scVal">85%</span></label><input type="range" id="inpScale" min="30" max="160" value="85">
+<label>Position X <span id="xVal">50%</span></label><input type="range" id="inpX" min="0" max="100" value="50">
+<label>Position Y <span id="yVal">42%</span></label><input type="range" id="inpY" min="0" max="100" value="42">
+<label>Rotation <span id="rVal">0°</span></label><input type="range" id="inpRot" min="-180" max="180" value="0">
+<label style="align-items:center"><span>🔁 প্যাটার্ন / রিপিট মোড (পুরো ফেসে টাইল)</span><input type="checkbox" id="chkPattern" style="width:22px;height:22px;accent-color:#ff5a1f"></label>
+<label>রিপিট সংখ্যা <span id="repVal">3 × 3</span></label><input type="range" id="inpRepeat" min="2" max="6" step="1" value="3">
+<div class="chips"><span class="small" style="width:100%">রেডি প্রিসেট ডিজাইন (সিলেক্ট করা ফেসে বসবে):</span>
+<button class="chip" onclick="applyPreset('coffee')">☕ Coffee</button><button class="chip" onclick="applyPreset('skincare')">🌿 Skincare</button><button class="chip" onclick="applyPreset('spice')">🌶️ Spice</button><button class="chip" onclick="applyPreset('minimal')">⬜ Minimal</button></div>
+
+<h3>🔤 3. টেক্সট ওভারলে — নিজের লেখা যোগ করুন</h3>
+<p class="small">লেখাটি সিলেক্ট করা ফেসের ক্যানভাস টেক্সচারে বসবে — অফার, ওজন, স্লোগান ইত্যাদি লিখতে ব্যবহার করুন।</p>
+<label>লেখা</label><input type="text" id="inpOvText" placeholder="যেমন: NEW • 20% OFF">
+<div class="row"><div><label>ফন্ট সাইজ <span id="ovSizeVal">64</span></label><input type="range" id="inpOvSize" min="24" max="140" value="64"></div><div><label>রঙ</label><input type="color" id="inpOvColor" value="#c2410c"></div></div>
+<label style="align-items:center"><span>বোল্ড</span><input type="checkbox" id="chkOvBold" checked style="width:22px;height:22px;accent-color:#ff5a1f"></label>
+<label>Position X <span id="ovXVal">50%</span></label><input type="range" id="inpOvX" min="5" max="95" value="50">
+<label>Position Y <span id="ovYVal">18%</span></label><input type="range" id="inpOvY" min="5" max="95" value="18">
+<button class="btn btn-teal" onclick="addTextOverlay()">➕ এই ফেসে লেখা যোগ করো</button>
+<div id="textList"></div>
+
+<h3>🔢 4. বারকোড ও QR কোড</h3>
+<label>বারকোড নম্বর (EAN / নিজের নম্বর)</label><input type="text" id="inpBarcode" value="8901234567890">
+<label>বারকোডের ফেস</label><select id="selBarcodeFace"><option value="back">Back</option><option value="front">Front</option><option value="bottom">Bottom</option><option value="right">Right</option></select>
+<button class="btn btn-outline" onclick="applyBarcode()">🏷️ বারকোড বসাও / আপডেট করো</button>
+<label>QR-এর লিংক বা লেখা</label><input type="text" id="inpQR" value="https://musebd.com">
+<label>QR-এর ফেস</label><select id="selQRFace"><option value="back">Back</option><option value="front">Front</option><option value="left">Left</option><option value="right">Right</option></select>
+<button class="btn btn-outline" onclick="applyQR()">🔳 QR কোড বসাও / আপডেট করো</button>
+<button class="btn btn-outline" onclick="clearCodes()">বারকোড ও QR সরাও</button>
+<p class="small">বারকোড ও QR প্যাকেজের নিচের অংশে বসে। প্রিন্টের আগে স্ক্যানার/ফোন দিয়ে একবার স্ক্যান করে যাচাই করে নিন।</p>
+
+<h3>✨ 5. ম্যাটেরিয়াল / Finish</h3>
+<div class="chips" id="matChips">
+<button class="chip active" data-mat="matte">Matte</button><button class="chip" data-mat="glossy">Glossy</button><button class="chip" data-mat="foil">Metallic / Foil</button><button class="chip" data-mat="kraft">Kraft Paper</button></div>
+<p class="small">Matte = নরম ফিনিশ। Glossy = চকচকে রিফ্লেকশন। Foil = ধাতব আভা। Kraft = কাগজের দানা-দানা টেক্সচার।</p>
+
+<h3>💡 6. Studio Lighting & Background</h3>
+<div class="chips"><span class="small" style="width:100%">লাইটিং প্রিসেট:</span>
+<button class="chip" onclick="applyLightPreset('soft')">Soft Studio</button><button class="chip" onclick="applyLightPreset('day')">Daylight</button><button class="chip" onclick="applyLightPreset('drama')">Dramatic</button><button class="chip" onclick="applyLightPreset('top')">Top Light</button></div>
+<label>Light Intensity <span id="liVal">1.2</span></label><input type="range" id="inpLight" min="0.4" max="2.4" step="0.1" value="1.2">
+<label>ছায়ার ঘনত্ব <span id="shVal">18%</span></label><input type="range" id="inpShadow" min="0" max="60" value="18">
+<label>মেঝের রিফ্লেকশন <span id="flVal">0%</span></label><input type="range" id="inpFloor" min="0" max="80" value="0">
+<label style="align-items:center"><span>Shadow / Floor দেখাও</span><input type="checkbox" id="chkShadow" checked style="width:22px;height:22px;accent-color:#ff5a1f"></label>
+<label>Background</label>
+<div class="row"><input type="color" id="inpBg" value="#d9c69c"><select id="selBg"><option value="solid">Solid Color</option><option value="studio" selected>Studio Gradient</option><option value="white">Pure White</option><option value="dark">Dark Studio</option><option value="transparent">Transparent (PNG)</option><option value="image">নিজের ছবি (নিচে আপলোড)</option></select></div>
+<div class="chips" id="bgGallery"><span class="small" style="width:100%">ব্যাকগ্রাউন্ড প্রিসেট গ্যালারি:</span></div>
+<div class="upload"><strong>নিজের ব্যাকগ্রাউন্ড ছবি</strong><br><input type="file" id="fileBg" accept="image/*" style="margin-top:8px;width:100%"></div>
+
+<h3>🧩 7. Scene — আইটেম লিস্ট</h3>
+<label style="align-items:center"><span>Scene Items (একসাথে রাখা প্যাকেজ)</span><span id="sceneCount">1 item</span></label>
+<div id="sceneList"></div>
+<div class="row"><button class="btn btn-outline" onclick="clearScene()">Scene Clear</button><button class="btn btn-outline" onclick="arrangeScene()">Auto Arrange</button></div>
+<p class="small">লিস্ট থেকে আইটেম সিলেক্ট করলে সেটি হাইলাইট হয়; নাম বদল, Duplicate ও Delete এখান থেকেই করা যায়। মূল প্যাকেজটি সবসময় সিনে থাকে।</p>
+
+<h3>💾 8. প্রজেক্ট সেভ / লোড ও হিস্ট্রি</h3>
+<label>প্রজেক্টের নাম</label><input type="text" id="inpProjName" value="My Packaging Project">
+<div class="row"><button class="btn btn-teal btn-sm" onclick="saveProject()">💾 সেভ করো</button><button class="btn btn-outline btn-sm" onclick="loadProject()">📂 লোড করো</button></div>
+<div class="row" style="margin-top:8px"><button class="btn btn-outline btn-sm" onclick="exportProjectJSON()">⬇ JSON এক্সপোর্ট</button><label class="btn btn-outline btn-sm" style="text-align:center;cursor:pointer;margin-top:8px">⬆ JSON ইমপোর্ট<input type="file" id="fileProj" accept=".json,application/json" style="display:none"></label></div>
+<div id="cloudPanel" style="margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px">
+<strong style="font-size:14px">আমার অ্যাকাউন্টে সেভ করা প্রজেক্ট</strong>
+<p class="small" style="margin:4px 0 8px">ক্লাউডে সেভ করলে প্রজেক্টটি আপনার অ্যাকাউন্টে থাকবে — যেকোনো ডিভাইস থেকে লগইন করে আবার খুলতে পারবেন।</p>
+<div class="row"><button class="btn btn-teal btn-sm" onclick="cloudSave()">ক্লাউডে সেভ করো</button><button class="btn btn-outline btn-sm" onclick="cloudRefresh()">তালিকা আপডেট</button></div>
+<div class="row" style="margin-top:8px"><select id="cloudList" style="flex:1;min-height:44px"></select></div>
+<div class="row" style="margin-top:8px"><button class="btn btn-outline btn-sm" onclick="cloudLoad()">লোড করো</button><button class="btn btn-outline btn-sm" onclick="cloudDelete()">মুছে ফেলো</button></div>
+<p class="small" id="cloudMsg"></p>
+</div>
+<p class="small" id="projMsg">সেভ করা প্রজেক্ট এই ব্রাউজারেই থাকে — একই ব্রাউজারে পরে আবার খুলে কাজ চালিয়ে যাওয়া যাবে। অন্য ডিভাইসে নিতে JSON এক্সপোর্ট/ইমপোর্ট ব্যবহার করুন। বড় ছবির প্রজেক্টে ব্রাউজারের জায়গা শেষ হলে JSON এক্সপোর্ট করে রাখুন।</p>
+<div class="row"><button class="btn btn-outline btn-sm" id="btnUndo" onclick="doUndo()">↩ Undo</button><button class="btn btn-outline btn-sm" id="btnRedo" onclick="doRedo()">↪ Redo</button><button class="btn btn-outline btn-sm" onclick="resetDesign()">⟲ Reset Design</button></div>
+<p class="small">কীবোর্ড: <b>Ctrl+Z</b> = Undo, <b>Ctrl+Y</b> = Redo।</p>
+
+<h3>🎬 9. Export — সার্ভিস থেকে সরাসরি ডাউনলোড</h3>
+<button class="btn btn-primary" onclick="quickExport('png-bg')">⬇ High-Res PNG (With Background) — 1800px</button>
+<button class="btn btn-dark" onclick="quickExport('png-clear')">⬇ Transparent PNG</button>
+<button class="btn btn-outline" onclick="quickExport('jpg')">⬇ JPG Download</button>
+<label>ভিডিওর গতি <span id="spdVal">1.0×</span></label><input type="range" id="inpSpeed" min="0.3" max="2.5" step="0.1" value="1">
+<label style="align-items:center"><span>ভিডিও লুপ (২ বার ঘূর্ণন)</span><input type="checkbox" id="chkLoop" style="width:22px;height:22px;accent-color:#ff5a1f"></label>
+<button class="btn btn-teal" id="vidBtn" onclick="recordVideo()">🎥 Record 360° Turntable Video (WebM)</button>
+<div class="progress" id="vidProg"><i></i></div>
+<p class="small" id="exportMsg">ভিডিও WebM ফরম্যাটে ডাউনলোড হবে — MP4 বা GIF লাগলে যেকোনো ভিডিও কনভার্টার দিয়ে বদলে নেওয়া যাবে। লুপ চালু থাকলে ভিডিওর দৈর্ঘ্য দ্বিগুণ হবে।</p>
+</aside>
+</div>
+
+<div class="card">
+<h2>বিস্তারিত: এই সার্ভিসে কোনটা কীভাবে পাবেন, কোনটা কেন পাবেন না</h2>
+<div style="overflow:auto"><table>
+<tr><th style="min-width:170px">ফিচার</th><th>স্ট্যাটাস</th><th>কীভাবে হয় / সীমাবদ্ধতা ও বিকল্প ব্যবস্থা</th></tr>
+<tr><td><b>1. 3D Viewer (Box/Bag/Pouch/Packet)</b></td><td><span class="pill y">সার্ভিসে আছে</span></td><td>ওয়েবসাইটে লগইন করে এই স্টুডিওতেই 360° ড্র্যাগ, জুম, অটো-রোটেট, ক্যামেরা প্রিসেট (Front/45°/Top/Side) ও Fullscreenসহ সব প্যাকেজ লাইভ দেখা যাবে।</td></tr>
+<tr><td><b>2. Artwork Upload + UV Mapping</b></td><td><span class="pill y">সার্ভিসে আছে</span></td><td>প্রতিটা ফেসে (Front/Back/Left/Right/Top/Bottom) আলাদা PNG/JPG/SVG ডিজাইন ও আলাদা বেস রঙ বসানো যায় — Scale, Position X/Y, Rotation ও প্যাটার্ন রিপিট মোডসহ। কম রেজোলিউশনের ছবি আপলোড হলে প্রিন্ট-সতর্কতা দেখায়। টেক্সট ওভারলে, বারকোড ও QR কোডও প্যাকেজে বসানো যায়।</td></tr>
+<tr><td><b>3. Material + Lighting + Background</b></td><td><span class="pill y">সার্ভিসে আছে</span></td><td>Matte, Glossy, Metallic/Foil ও Kraft ফিনিশ; Soft Studio, Daylight, Dramatic ও Top Light প্রিসেট; ছায়ার ঘনত্ব ও মেঝের রিফ্লেকশন নিয়ন্ত্রণ; ব্যাকগ্রাউন্ড প্রিসেট গ্যালারি ও নিজের ছবি আপলোড — সব এই স্টুডিওতে বদলানো যায়।</td></tr>
+<tr><td><b>4. Parametric Resizer + Dieline</b></td><td><span class="pill y">সার্ভিসে আছে</span></td><td>W×H×D বদলালে 3D আকার ও ডায়লাইন দুটোই নতুন করে তৈরি হয়। বক্স, ব্যাগ ও পাউচ/প্যাকেটের ডায়লাইনে Bleed ও Safe Zone লাইন, প্রতিটা প্যানেলে নাম ও মাপ (mm/cm/inch টগলসহ) থাকে। SVG ও PDF ডাউনলোড করে প্রিন্ট শপে পাঠানো যাবে। রেডিমেড সাইজ প্রিসেট (সাবানের বক্স, কফি পাউচ 250g/500g ইত্যাদি) এক ক্লিকে সেট হয়।</td></tr>
+<tr><td><b>5. Scene Builder</b></td><td><span class="pill a">আংশিক আছে</span></td><td>একাধিক প্যাকেজ এক সিনে বসিয়ে আইটেম লিস্ট থেকে সিলেক্ট, নাম বদল, Duplicate ও Delete করা যায়। তবে বড় টুলগুলোর মতো শত শত রেডি প্রপসের লাইব্রেরি এই সার্ভিসের অংশ নয় — প্রয়োজনে আলাদা করে প্রপস যোগ করে দেওয়া যাবে।</td></tr>
+<tr><td><b>6. Export PNG/JPG/Video + প্রজেক্ট সেভ</b></td><td><span class="pill y">সার্ভিসে আছে</span></td><td>হাই-রেজ PNG (ব্যাকগ্রাউন্ডসহ বা ট্রান্সপারেন্ট), JPG, ৪-অ্যাঙ্গেল এক্সপোর্ট প্যাক এবং গতি-নিয়ন্ত্রণসহ 360° ভিডিও (WebM) — সব এই পেজ থেকেই ডাউনলোড হবে। প্রজেক্ট ব্রাউজারে সেভ রেখে পরে আবার খোলা যায়, JSON হিসেবে এক্সপোর্ট/ইমপোর্টও হয়। Undo/Redo ও Reset Design আছে। GIF সরাসরি হয় না — WebM থেকে কনভার্ট করে নিতে হয়।</td></tr>
+<tr><td><b>ভাঁজ-পড়া রিয়েলিস্টিক পাউচ মডেল</b></td><td><span class="pill n">সার্ভিসে নেই</span></td><td>আসল পাউচের এলোমেলো ভাঁজ এই স্টুডিওর মসৃণ মডেলে আসে না — ওটা আলাদা করে 3D মডেলিং করে বানাতে হয়। <b>বিকল্প ব্যবস্থা:</b> রিয়েলিস্টিক প্রেজেন্টেশন লাগলে PSD মকআপ দিয়ে কাজ করে দেওয়া যাবে, অথবা কাস্টম 3D মডেল বানিয়ে সার্ভিসে যোগ করা যাবে।</td></tr>
+<tr><td><b>AI Lifestyle Background</b></td><td><span class="pill n">সার্ভিসে নেই</span></td><td>AI দিয়ে নতুন লাইফস্টাইল ব্যাকগ্রাউন্ড ছবি তৈরি এই সার্ভিসের অংশ নয়। <b>বিকল্প ব্যবস্থা:</b> নিজের পছন্দের ব্যাকগ্রাউন্ড ছবি আপলোড করা, প্রিসেট গ্যালারি ব্যবহার করা, অথবা ট্রান্সপারেন্ট PNG নিয়ে যেকোনো ছবির ওপর বসানো।</td></tr>
+<tr><td><b>PSD Smart Object</b></td><td><span class="pill n">সার্ভিসে নেই</span></td><td>Photoshop PSD ফাইলের স্মার্ট-অবজেক্ট লেয়ার এই স্টুডিওতে সরাসরি বদলানো যায় না। <b>বিকল্প ব্যবস্থা:</b> ডিজাইনটি PNG/JPG আকারে আপলোড করলেই এই স্টুডিওতে ব্যবহার করা যাবে।</td></tr>
+</table></div>
+</div>
+
+<div class="grid2">
+<div class="card"><h2>🔑 সার্ভিসটি কীভাবে ব্যবহার করবেন</h2>
+<ul>
+<li><b>ধাপ ১ — রেজিস্টার:</b> উপরের <b>রেজিস্টার</b> বাটনে গিয়ে musebd.com-এ অ্যাকাউন্ট খুলুন।</li>
+<li><b>ধাপ ২ — লগইন:</b> উপরের <b>লগইন</b> বাটনে গিয়ে নিজের অ্যাকাউন্টে লগইন করুন।</li>
+<li><b>ধাপ ৩ — স্টুডিও ব্যবহার:</b> প্যাকেজ বেছে ফেস অনুযায়ী ডিজাইন, টেক্সট, বারকোড/QR বসান; সাইজ প্রিসেট, ফিনিশ ও লাইটিং বদলান। কাজের মাঝে প্রজেক্ট সেভ করে রাখুন।</li>
+<li><b>ধাপ ৪ — ডাউনলোড:</b> ডায়লাইন (SVG/PDF), ছবি (PNG/JPG), ৪-অ্যাঙ্গেল প্যাক ও 360° ভিডিও সরাসরি ডাউনলোড করে নিন।</li>
+<li>এই টুলটি <b>সার্ভিস হিসেবে</b> দেওয়া হয় — আলাদা কোনো সেটআপ লাগে না, ওয়েবসাইটে লগইন করেই পুরো সার্ভিস ব্যবহার করা যায়।</li>
+</ul></div>
+<div class="card"><h2>🗺️ ধাপে ধাপে সার্ভিসের পরিকল্পনা</h2>
+<p><b>Phase 1 — মূল স্টুডিও (চালু আছে):</b> ৫ ধরনের প্যাকেজ, ফেস-ভিত্তিক আর্টওয়ার্ক, টেক্সট/বারকোড/QR, ৪টি ম্যাটেরিয়াল, লাইটিং ও ক্যামেরা প্রিসেট, ডায়লাইন SVG/PDF, প্রজেক্ট সেভ, PNG/Video এক্সপোর্ট।</p>
+<p><b>Phase 2 — আরও সুবিধা:</b> আরও ডায়লাইন স্টাইল (Tuck-end, Mailer), শেপ লেয়ার, আরও প্রিসেট সিন ও টেমপ্লেট।</p>
+<p><b>Phase 3 — অ্যাডভান্সড:</b> কাস্টম 3D মডেল লাইব্রেরি, ব্র্যান্ড কিট, টিমের জন্য শেয়ারিং সুবিধা।</p>
+<p class="small">প্রতিটি ধাপ একই সার্ভিসের ওপরেই যোগ হবে — লগইন করে ব্যবহারকারীরা আপডেটগুলো একই জায়গায় পেয়ে যাবেন।</p>
+</div>
+</div>
+
+<div class="card" style="background:#111;color:#fff;border-color:#111">
+<h2 style="color:#fff">এক নজরে সার্ভিসটি</h2>
+<p style="color:#ddd">"Packaging 3D Mockup Studio একটি সার্ভিস — ওয়েবসাইটে রেজিস্টার করে লগইন করলেই বক্স, ব্যাগ, পাউচ ও প্যাকেটের 3D মকআপ বানানো, প্রতিটা ফেসে আলাদা ডিজাইন, টেক্সট, বারকোড ও QR বসানো, সাইজ বদলে ডায়লাইন ডাউনলোড করা, প্রজেক্ট সেভ রেখে আবার খোলা, আর হাই-রেজ ছবি ও 360° ভিডিও এক্সপোর্ট করা যাবে। শুধু ভাঁজ-পড়া পাউচের ফটো-রিয়েলিস্টিক মডেল, AI লাইফস্টাইল ব্যাকগ্রাউন্ড ও PSD স্মার্ট-অবজেক্ট এই সার্ভিসে নেই — প্রয়োজনে সেগুলোর জন্য আলাদা ব্যবস্থা করে দেওয়া হবে।"</p>
+</div>
+<p class="small" style="text-align:center;padding:10px">সার্ভিসটি ব্যবহার করতে উপরের লগইন / রেজিস্টার বাটন ব্যবহার করুন।</p>
+</div>
+<div id="qrHost" style="position:absolute;left:-9999px;top:-9999px;width:200px;height:200px;background:#fff"></div>
+
+<script>
+var FACES=['front','back','left','right','top','bottom'];
+var FACE_LABEL={front:'Front',back:'Back',left:'Left',right:'Right',top:'Top',bottom:'Bottom'};
+// BoxGeometry material order: +x(right), -x(left), +y(top), -y(bottom), +z(front), -z(back)
+var BOX_ORDER=['right','left','top','bottom','front','back'];
+var scene,camera,renderer,mainGroup,extrasGroup,ground,floorDisc,dirLight,ambLight,fillLight;
+var texMap={},texCanvasMap={};
+var S=null;
+function defaultState(){return {type:'box',W:10,H:14,D:6,brand:'YOUR BRAND',sub:'Premium Quality • Net 250g',textCol:'#111827',activeFace:'front',
+ faces:{front:{base:'#ffffff'},back:{base:'#ffffff'},left:{base:'#f3efe9'},right:{base:'#f3efe9'},top:{base:'#ffffff'},bottom:{base:'#eeeeee'}},
+ art:{},artData:{},scale:85,x:50,y:42,rot:0,pattern:false,repeat:3,texts:[],barcode:null,qr:null,qrText:'',
+ mat:'matte',light:1.2,shadow:18,floorRef:0,bgMode:'studio',bgColor:'#d9c69c',bgImgData:null,auto:true,transparent:false,speed:1,loop:false,unit:'cm',projName:'My Packaging Project'}}
+S=defaultState();
+var drag=false,px=0,py=0,rotY=-0.6,rotX=0.18,zoom=9,recording=false,recStart=0,recDur=4000,sceneItems=[],selSceneIdx=-1,qrImg=null;
+var hist=[],histIdx=-1,histTimer=null,suppressHist=false;
+
+function faceBase(f){return (S.faces[f]&&S.faces[f].base)||'#ffffff'}
+function initTexAll(){FACES.forEach(function(f){var cv=document.createElement('canvas');cv.width=1024;cv.height=1024;texCanvasMap[f]=cv;if(typeof THREE!=='undefined'){var t=new THREE.CanvasTexture(cv);t.anisotropy=8;texMap[f]=t}});drawAllTex()}
+function drawAllTex(){FACES.forEach(drawTexFace)}
+function drawTexFace(face){
+ var cv=texCanvasMap[face];if(!cv)return;var c=cv.getContext('2d');var base=faceBase(face);
+ c.clearRect(0,0,1024,1024);c.fillStyle=base;c.fillRect(0,0,1024,1024);
+ if(S.mat==='kraft'){c.fillStyle='rgba(180,130,70,0.16)';c.fillRect(0,0,1024,1024);for(var i=0;i<2600;i++){c.fillStyle='rgba(120,85,40,'+(Math.random()*0.12)+')';c.fillRect(Math.random()*1024,Math.random()*1024,2,2)}}
+ if(S.mat==='foil'){var g=c.createLinearGradient(0,0,1024,1024);g.addColorStop(0,'rgba(255,215,120,0.22)');g.addColorStop(.5,'rgba(255,255,255,0.05)');g.addColorStop(1,'rgba(200,150,40,0.22)');c.fillStyle=g;c.fillRect(0,0,1024,1024)}
+ var img=S.art[face];
+ if(img){
+   if(S.pattern){var n=S.repeat||3,cell=1024/n;for(var ry=0;ry<n;ry++)for(var rx=0;rx<n;rx++){var asp=img.width/img.height||1,w=cell*0.92,h=w/asp;if(h>cell*0.92){h=cell*0.92;w=h*asp}c.drawImage(img,rx*cell+(cell-w)/2,ry*cell+(cell-h)/2,w,h)}}
+   else{c.save();c.translate(S.x/100*1024,S.y/100*1024);c.rotate(S.rot*Math.PI/180);var s=S.scale/100*620,asp2=img.width/img.height||1,w2=s,h2=s/asp2;if(h2>s){h2=s;w2=s*asp2}c.drawImage(img,-w2/2,-h2/2,w2,h2);c.restore()}
+ } else if(face==='front'){
+   c.save();c.translate(S.x/100*1024,S.y/100*1024);c.rotate(S.rot*Math.PI/180);var sc=S.scale/100;c.beginPath();c.arc(0,0,150*sc,0,Math.PI*2);c.strokeStyle=S.textCol;c.lineWidth=6;c.stroke();c.fillStyle=S.textCol;c.font='800 '+(54*sc)+'px sans-serif';c.textAlign='center';c.fillText('◈',0,18*sc);c.restore();
+   c.fillStyle=S.textCol;c.textAlign='center';c.font='800 62px sans-serif';wrapText(c,(S.brand||'').toUpperCase(),512,760,860,68);
+   c.font='500 34px sans-serif';c.globalAlpha=.75;c.fillText(S.sub,512,905);c.globalAlpha=1;c.fillRect(362,945,300,6);
+ }
+ // text overlays on this face
+ (S.texts||[]).filter(function(t){return t.face===face}).forEach(function(t){c.save();c.fillStyle=t.color;c.font=(t.bold?'800 ':'500 ')+t.size+'px sans-serif';c.textAlign='center';c.fillText(t.text,t.x/100*1024,t.y/100*1024);c.restore()});
+ // barcode
+ if(S.barcode&&S.barcode.face===face){drawBarcode(c,S.barcode.value,312,806,400,110)}
+ // QR
+ if(S.qr&&S.qr.face===face){if(qrImg){c.fillStyle='#fff';c.fillRect(724,756,220,220);c.drawImage(qrImg,734,766,200,200)}else{c.fillStyle='#fff';c.fillRect(724,756,220,220);c.fillStyle='#111';c.font='700 22px sans-serif';c.textAlign='center';c.fillText('QR',834,872)}}
+ if(texMap[face])texMap[face].needsUpdate=true;
+}
+function wrapText(c,t,x,y,mw,lh){var words=(t||'').split(' '),line='',yy=y;for(var i=0;i<words.length;i++){var w=words[i];var test=line?line+' '+w:w;if(c.measureText(test).width>mw&&line){c.fillText(line,x,yy);line=w;yy+=lh}else line=test}c.fillText(line,x,yy)}
+function drawBarcode(c,val,x,y,w,h){c.save();c.fillStyle='#fff';c.fillRect(x-10,y-10,w+20,h+52);c.fillStyle='#111';var seed=0;var s='*'+val+'*';var cx=x;var total=s.length*11;var unit=w/total;for(var i=0;i<s.length;i++){var code=s.charCodeAt(i);for(var b=0;b<7;b++){var bit=(code>>(6-b))&1;var bw=unit*(bit?2.2:1.1);if(b%2===0){c.fillRect(cx,y,bw,h)}cx+=bw+unit*0.55}}c.font='500 30px monospace';c.textAlign='center';c.fillText(val,x+w/2,y+h+36);c.restore()}
+function matParams(){switch(S.mat){case 'glossy':return{roughness:.12,metalness:.05};case 'foil':return{roughness:.22,metalness:.9};case 'kraft':return{roughness:.92,metalness:0};default:return{roughness:.75,metalness:0}}}
+function faceMat(face){var p=matParams();if(texMap[face])return new THREE.MeshStandardMaterial({map:texMap[face],roughness:p.roughness,metalness:p.metalness});return new THREE.MeshStandardMaterial({color:new THREE.Color(faceBase(face)),roughness:p.roughness,metalness:p.metalness})}
+function plainMat(face){var p=matParams();return new THREE.MeshStandardMaterial({color:new THREE.Color(faceBase(face)),roughness:p.roughness,metalness:p.metalness})}
+function roundedShape(w,h,r){var s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+function buildMain(){
+ if(!scene)return;if(mainGroup){scene.remove(mainGroup)}
+ mainGroup=new THREE.Group();
+ var w=S.W/3.2,h=S.H/3.2,d=S.D/3.2;
+ if(S.type==='box'){var mats=BOX_ORDER.map(faceMat);var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.castShadow=true;mainGroup.add(m)}
+ else if(S.type==='packet'){var mats2=BOX_ORDER.map(faceMat);var m2=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.28),mats2);m2.castShadow=true;mainGroup.add(m2);var seal=new THREE.Mesh(new THREE.BoxGeometry(w*1.02,0.14,0.32),new THREE.MeshStandardMaterial({color:0xcccccc,roughness:.6}));seal.position.y=h/2;mainGroup.add(seal);var seal2=seal.clone();seal2.position.y=-h/2;mainGroup.add(seal2)}
+ else if(S.type==='pouch'){var geo=new THREE.ExtrudeGeometry(roundedShape(w,h,0.28),{depth:Math.max(.45,d*.55),bevelEnabled:true,bevelThickness:.18,bevelSize:.16,bevelSegments:4,steps:1});geo.center();var mp=new THREE.Mesh(geo,faceMat('front'));mp.castShadow=true;mainGroup.add(mp);var zip=new THREE.Mesh(new THREE.BoxGeometry(w*.92,0.22,Math.max(.5,d*.55)),new THREE.MeshStandardMaterial({color:0xdddddd,roughness:.4}));zip.position.y=h/2-0.12;mainGroup.add(zip)}
+ else{var mats3=BOX_ORDER.map(faceMat);var m3=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats3);m3.castShadow=true;mainGroup.add(m3);
+  var handleMat=new THREE.MeshStandardMaterial({color:new THREE.Color(S.type==='tote'?'#8a6d4b':faceBase('front')),roughness:.8});
+  var hl=S.type==='tote'?0.95:0.55;
+  [-w*0.22,w*0.22].forEach(function(x){var hm=new THREE.Mesh(new THREE.TorusGeometry(hl,0.055,10,28,Math.PI),handleMat);hm.position.set(x*0.4,h/2+0.02,d/2*0.4);mainGroup.add(hm);var hm2=hm.clone();hm2.position.z=-d/2*0.4;mainGroup.add(hm2)})}
+ mainGroup.rotation.set(rotX,rotY,0);scene.add(mainGroup);updateTitles();drawDieline();
+}
+</script>
+
+<script>
+function init3D(){
+ var vp=document.getElementById('viewport');scene=new THREE.Scene();
+ camera=new THREE.PerspectiveCamera(38,vp.clientWidth/vp.clientHeight,0.1,100);camera.position.set(0,1.2,zoom);camera.lookAt(0,0.4,0);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(vp.clientWidth,vp.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;vp.appendChild(renderer.domElement);
+ ambLight=new THREE.AmbientLight(0xffffff,0.65);scene.add(ambLight);
+ dirLight=new THREE.DirectionalLight(0xffffff,S.light);dirLight.position.set(4,7,5);dirLight.castShadow=true;dirLight.shadow.mapSize.set(1024,1024);scene.add(dirLight);
+ fillLight=new THREE.DirectionalLight(0xfff2e0,0.35);fillLight.position.set(-5,3,-4);scene.add(fillLight);
+ ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:S.shadow/100}));ground.rotation.x=-Math.PI/2;ground.position.y=-2.35;ground.receiveShadow=true;scene.add(ground);
+ floorDisc=new THREE.Mesh(new THREE.CircleGeometry(4.2,48),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1-S.floorRef/130,metalness:S.floorRef/200,transparent:true,opacity:0.92}));floorDisc.rotation.x=-Math.PI/2;floorDisc.position.y=-2.36;floorDisc.receiveShadow=true;scene.add(floorDisc);
+ extrasGroup=new THREE.Group();scene.add(extrasGroup);
+ initTexAll();buildMain();applyBg();
+ var el=renderer.domElement;
+ el.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',function(e){if(!drag)return;rotY+=(e.clientX-px)*0.012;rotX+=(e.clientY-py)*0.008;rotX=Math.max(-1.4,Math.min(1.4,rotX));px=e.clientX;py=e.clientY;if(mainGroup)mainGroup.rotation.set(rotX,rotY,0)});
+ el.addEventListener('pointerup',function(){drag=false});
+ el.addEventListener('wheel',function(e){e.preventDefault();zoom=Math.max(5.5,Math.min(14,zoom+e.deltaY*0.01));camera.position.z=zoom},{passive:false});
+ window.addEventListener('resize',function(){var w=vp.clientWidth,h=vp.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});
+ (function anim(){requestAnimationFrame(anim);if(S.auto&&!drag&&!recording){rotY+=0.008*S.speed;if(mainGroup)mainGroup.rotation.y=rotY;if(extrasGroup)extrasGroup.rotation.y=rotY*0.15}if(recording){var p=(Date.now()-recStart)/recDur;rotY=-0.6+p*Math.PI*2*(S.loop?2:1);if(mainGroup)mainGroup.rotation.y=rotY;var bar=document.querySelector('#vidProg i');if(bar)bar.style.width=Math.min(100,p*100)+'%'}renderer.render(scene,camera)})();
+}
+function applyBg(){var vp=document.getElementById('viewport');if(scene)scene.background=null;vp.style.backgroundImage='';
+ if(S.bgMode==='image'&&S.bgImgData){vp.style.background='';vp.style.backgroundImage='url('+S.bgImgData+')';vp.style.backgroundSize='cover';vp.style.backgroundPosition='center';S.transparent=false}
+ else if(S.bgMode==='transparent'){vp.style.background='repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0/22px 22px';S.transparent=true}
+ else if(S.bgMode==='white'){vp.style.background='#fff';S.transparent=false}
+ else if(S.bgMode==='dark'){vp.style.background='radial-gradient(circle at 50% 30%, #444 0%, #1a1a1a 70%)';S.transparent=false}
+ else if(S.bgMode==='solid'){vp.style.background=S.bgColor;S.transparent=false}
+ else{vp.style.background='radial-gradient(circle at 50% 28%, #fffef9 0%, '+S.bgColor+' 55%, #967c4e 100%)';S.transparent=false}}
+function updateTitles(){var names={box:'Product Box',bag:'Paper Shopping Bag',tote:'Tote Bag',pouch:'Stand-up Zipper Pouch',packet:'Flat Packet / Sachet'};var t=document.getElementById('nowTitle');if(t)t.textContent=names[S.type]+' — '+S.W+' × '+S.H+' × '+S.D+' cm';var st=document.getElementById('nowSub');if(st)st.textContent=S.mat[0].toUpperCase()+S.mat.slice(1)+' Finish • Light '+S.light+' • Face: '+FACE_LABEL[S.activeFace];var sc=document.getElementById('sceneCount');if(sc)sc.textContent=(sceneItems.length+1)+' item(s)';setTxt('wVal',S.W+' cm');setTxt('hVal',S.H+' cm');setTxt('dVal',S.D+' cm')}
+function setTxt(id,v){var e=document.getElementById(id);if(e)e.textContent=v}
+function fmtDim(cm){if(S.unit==='mm')return Math.round(cm*10)+'mm';if(S.unit==='inch')return (cm/2.54).toFixed(2)+'in';return cm+'cm'}
+// ---------- Dieline ----------
+function dielineSVG(){var W=S.W,H=S.H,D=S.D,s=16,pad=34;
+ function safeRect(x,y,w,h){return '<rect x="'+(x+7)+'" y="'+(y+7)+'" width="'+(w-14)+'" height="'+(h-14)+'" fill="none" stroke="#16a34a" stroke-width="1" stroke-dasharray="3 4"/>'}
+ function bleedRect(x,y,w,h){return '<rect x="'+(x-6)+'" y="'+(y-6)+'" width="'+(w+12)+'" height="'+(h+12)+'" fill="none" stroke="#f59e0b" stroke-width="1"/>'}
+ if(S.type==='pouch'||S.type==='packet'){var w=W*s,h=H*s;var gusset=S.type==='pouch'?'<rect x="'+pad+'" y="'+(pad+h-1.0*s)+'" width="'+w+'" height="'+(1.0*s)+'" fill="#ede9fe" stroke="#111"/><text x="'+(pad+w/2)+'" y="'+(pad+h-0.35*s)+'" text-anchor="middle" font-size="11">BOTTOM GUSSET '+fmtDim(D)+'</text>':'';return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(w+pad*2)+' '+(h+pad*2+44)+'">'+bleedRect(pad,pad,w,h)+'<rect x="'+pad+'" y="'+pad+'" width="'+w+'" height="'+h+'" fill="#fff8ee" stroke="#111" stroke-width="2"/>'+safeRect(pad,pad,w,h)+'<rect x="'+pad+'" y="'+pad+'" width="'+w+'" height="'+(1.5*s)+'" fill="#e0f2fe" stroke="#111"/><line x1="'+pad+'" y1="'+(pad+1.5*s)+'" x2="'+(pad+w)+'" y2="'+(pad+1.5*s)+'" stroke="#111" stroke-dasharray="6 4"/><line x1="'+pad+'" y1="'+(pad+h-1.2*s)+'" x2="'+(pad+w)+'" y2="'+(pad+h-1.2*s)+'" stroke="#111" stroke-dasharray="6 4"/>'+gusset+'<text x="'+(pad+w/2)+'" y="'+(pad+h/2)+'" text-anchor="middle" font-size="13" font-family="sans-serif">FRONT — '+fmtDim(W)+' × '+fmtDim(H)+'</text><text x="'+(pad+w/2)+'" y="'+(pad+18)+'" text-anchor="middle" font-size="11">ZIP / SEAL 15mm</text><text x="'+(pad+w/2)+'" y="'+(pad+h+30)+'" text-anchor="middle" font-size="11" fill="#666">Cut: solid • Fold/Seal: dashed • Bleed: orange • Safe zone: green dashed • Back panel same size, mirrored</text></svg>'}
+ if(S.type==='bag'||S.type==='tote'){var bw=(W+D)*s*1+ (W)*s;var tw2=(W+D+W+D)*s,th2=(H+2.2)*s;var r2=function(x,y,w,h,f){return '<rect x="'+(pad+x*s)+'" y="'+(pad+y*s)+'" width="'+(w*s)+'" height="'+(h*s)+'" fill="'+(f||'#fff')+'" stroke="#111" stroke-width="1.6"/>'};
+  var svg2='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(tw2+pad*2)+' '+(th2+pad*2+60)+'">';
+  svg2+=r2(0,0,W,H,'#fff7ed')+r2(W,0,D,H,'#f1f5f9')+r2(W+D,0,W,H,'#fef3c7')+r2(W+D+W,0,D,H,'#f1f5f9');
+  svg2+='<rect x="'+(pad-6)+'" y="'+(pad-6)+'" width="'+(tw2+12)+'" height="'+(th2+12)+'" fill="none" stroke="#f59e0b"/>';
+  svg2+='<rect x="'+(pad+(0)*s+8)+'" y="'+(pad+8)+'" width="'+(W*s-16)+'" height="'+(H*s-16)+'" fill="none" stroke="#16a34a" stroke-dasharray="3 4"/>';
+  svg2+='<text x="'+(pad+W/2*s)+'" y="'+(pad+H/2*s)+'" text-anchor="middle" font-size="13" font-weight="bold">FRONT '+fmtDim(W)+'×'+fmtDim(H)+'</text>';
+  svg2+='<text x="'+(pad+(W+D/2)*s)+'" y="'+(pad+H/2*s)+'" text-anchor="middle" font-size="11">GUSSET '+fmtDim(D)+'</text>';
+  svg2+='<text x="'+(pad+(W+D+W/2)*s)+'" y="'+(pad+H/2*s)+'" text-anchor="middle" font-size="12">BACK '+fmtDim(W)+'×'+fmtDim(H)+'</text>';
+  svg2+='<text x="'+(pad+tw2/2)+'" y="'+(pad+th2+26)+'" text-anchor="middle" font-size="11" fill="#666">Bag Dieline — Body '+fmtDim(W)+' × '+fmtDim(H)+' • Side gusset '+fmtDim(D)+' • Top fold-over hem 20mm + bottom fold 20mm (print check)</text>';
+  svg2+='<text x="'+(pad+tw2/2)+'" y="'+(pad+th2+44)+'" text-anchor="middle" font-size="11" fill="#666">Handles: punch/rope holes 40mm from top edge (tote: stitched straps)</text></svg>';return svg2}
+ var tw=(D+W+D+W)*s,th=(D+H+D)*s;
+ var rect=function(x,y,w,h,f){return '<rect x="'+(pad+x*s)+'" y="'+(pad+y*s)+'" width="'+(w*s)+'" height="'+(h*s)+'" fill="'+(f||'#fff')+'" stroke="#111" stroke-width="1.6"/>'};
+ var lbl=function(x,y,t,fs){return '<text x="'+(pad+x*s)+'" y="'+(pad+y*s)+'" text-anchor="middle" font-size="'+(fs||12)+'" font-family="sans-serif">'+t+'</text>'};
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(tw+pad*2)+' '+(th+pad*2+40)+'">';
+ svg+='<rect x="'+(pad-6)+'" y="'+(pad-6)+'" width="'+(tw+12)+'" height="'+(th+12)+'" fill="none" stroke="#f59e0b"/>';
+ svg+=rect(D,0,W,D,'#fef3c7')+rect(0,D,D,H,'#f1f5f9')+rect(D,D,W,H,'#fff7ed')+rect(D+W,D,D,H,'#f1f5f9')+rect(D+W+D,D,W,H,'#fef3c7')+rect(D,D+H,W,D,'#fef3c7');
+ svg+='<rect x="'+(pad+D*s+8)+'" y="'+(pad+D*s+8)+'" width="'+(W*s-16)+'" height="'+(H*s-16)+'" fill="none" stroke="#16a34a" stroke-dasharray="3 4"/>';
+ var dashH=function(y){return '<line x1="'+pad+'" y1="'+(pad+y*s)+'" x2="'+(pad+tw)+'" y2="'+(pad+y*s)+'" stroke="#2563eb" stroke-dasharray="6 4"/>'};
+ var dashV=function(x){return '<line x1="'+(pad+x*s)+'" y1="'+pad+'" x2="'+(pad+x*s)+'" y2="'+(pad+th)+'" stroke="#2563eb" stroke-dasharray="6 4"/>'};
+ svg+=dashH(D)+dashH(D+H)+dashV(D)+dashV(D+W)+dashV(D+W+D);
+ svg+=lbl(D+W/2,D+H/2,'FRONT '+fmtDim(W)+'×'+fmtDim(H),13)+lbl(D+W+D/2,D+H/2,'SIDE '+fmtDim(D),11)+lbl(D/2,D+H/2,'SIDE '+fmtDim(D),11)+lbl(D+W+D+W/2,D+H/2,'BACK '+fmtDim(W)+'×'+fmtDim(H),12)+lbl(D+W/2,D/2+4,'TOP '+fmtDim(D),11)+lbl(D+W/2,D+H+D/2+4,'BOTTOM '+fmtDim(D),11);
+ svg+='<text x="'+(pad+tw/2)+'" y="'+(pad+th+28)+'" text-anchor="middle" font-size="11" fill="#666">Box Dieline — W '+fmtDim(W)+' × H '+fmtDim(H)+' × D '+fmtDim(D)+' • Cut: black • Fold: dashed • Bleed: orange • Safe: green • Glue flap 15mm</text></svg>';return svg}
+function drawDieline(){var b=document.getElementById('dielineBox');if(b)b.innerHTML=dielineSVG()}
+function downloadBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},3000)}
+function downloadDielineSVG(){downloadBlob(new Blob([dielineSVG()],{type:'image/svg+xml'}),'dieline-'+S.type+'-'+S.W+'x'+S.H+'x'+S.D+'.svg')}
+async function downloadDielinePDF(){var svg=dielineSVG();var img=new Image();var url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));await new Promise(function(r){img.onload=r;img.src=url});var cv=document.createElement('canvas');cv.width=1200;cv.height=900;var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,1200,900);cx.drawImage(img,40,40,1120,820);var jsPDF=window.jspdf.jsPDF;var pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});pdf.addImage(cv.toDataURL('image/png'),'PNG',10,10,277,200);pdf.save('dieline-'+S.type+'-'+S.W+'x'+S.H+'x'+S.D+'.pdf')}
+// ---------- Scene ----------
+function renderSceneList(){var el=document.getElementById('sceneList');if(!el)return;var html='<div class="itemrow" style="'+(selSceneIdx===-1?'border-color:var(--accent)':'')+'"><span style="flex:1;font-size:13px">🎯 মূল প্যাকেজ — '+S.type.toUpperCase()+'</span><button class="chip" onclick="selectScene(-1)">Select</button></div>';
+ sceneItems.forEach(function(it,i){html+='<div class="itemrow" style="'+(selSceneIdx===i?'border-color:var(--accent)':'')+'"><input value="'+escH(it.name)+'" onchange="renameScene('+i+',this.value)"><button class="chip" onclick="selectScene('+i+')">Select</button><button class="chip" onclick="duplicateScene('+i+')">Duplicate</button><button class="chip" onclick="deleteScene('+i+')">✕</button></div>'});
+ el.innerHTML=html}
+function selectScene(i){selSceneIdx=i;sceneItems.forEach(function(it,j){it.mesh.material.emissive?it.mesh.material.emissive.setHex(j===i?0x442200:0x000000):0});renderSceneList()}
+function addToScene(named){if(!renderer)return;var w=1.1,h=1.5;var mesh;if(S.type==='pouch'){var geo=new THREE.ExtrudeGeometry(roundedShape(w,h,0.2),{depth:.4,bevelEnabled:true,bevelThickness:.1,bevelSize:.1,bevelSegments:3});geo.center();mesh=new THREE.Mesh(geo,faceMat('front'))}else{mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.7),faceMat('front'))}mesh.castShadow=true;var idx=sceneItems.length;mesh.position.set(-2.6+idx*1.55,-1.55,-0.4+(idx%2)*0.7);extrasGroup.add(mesh);sceneItems.push({mesh:mesh,name:named||('Item '+(idx+2)+' — '+S.type)});updateTitles();renderSceneList();pushHist();document.getElementById('exportMsg').textContent='✅ Scene-এ নতুন আইটেম যোগ হয়েছে — মোট '+(sceneItems.length+1)+'টি।'}
+function duplicateScene(i){var src=sceneItems[i];var mesh=src.mesh.clone();mesh.position.x+=1.5;extrasGroup.add(mesh);sceneItems.push({mesh:mesh,name:src.name+' (Copy)'});updateTitles();renderSceneList();pushHist()}
+function deleteScene(i){extrasGroup.remove(sceneItems[i].mesh);sceneItems.splice(i,1);selSceneIdx=-1;arrangeScene();updateTitles();renderSceneList();pushHist()}
+function renameScene(i,v){sceneItems[i].name=v||sceneItems[i].name}
+function clearScene(){sceneItems.forEach(function(it){extrasGroup.remove(it.mesh)});sceneItems=[];selSceneIdx=-1;updateTitles();renderSceneList();pushHist()}
+function arrangeScene(){sceneItems.forEach(function(it,i){it.mesh.position.x=-2.4+i*1.6;it.mesh.position.y=-1.55})}
+// ---------- Export ----------
+function renderOnce(w,h){var vp=document.getElementById('viewport');renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);var data=renderer.domElement.toDataURL('image/png');renderer.setSize(vp.clientWidth,vp.clientHeight);camera.aspect=vp.clientWidth/vp.clientHeight;camera.updateProjectionMatrix();renderer.render(scene,camera);return data}
+function quickExport(kind){if(!renderer){fallbackExportMsg();return}var wasClear=(kind==='png-clear');renderer.setClearColor(0x000000,wasClear?0:0);var vp=document.getElementById('viewport');renderer.setSize(1800,1350);camera.aspect=1800/1350;camera.updateProjectionMatrix();renderer.render(scene,camera);var mime=kind==='jpg'?'image/jpeg':'image/png';var data=renderer.domElement.toDataURL(mime,0.95);renderer.setSize(vp.clientWidth,vp.clientHeight);camera.aspect=vp.clientWidth/vp.clientHeight;camera.updateProjectionMatrix();var a=document.createElement('a');a.href=data;a.download='mockup-'+S.type+'-'+Date.now()+'.'+(kind==='jpg'?'jpg':'png');a.click();document.getElementById('exportMsg').textContent='✅ Export ডাউনলোড হয়েছে — '+a.download}
+function fallbackExportMsg(){document.getElementById('exportMsg').textContent='ℹ️ এই প্রিভিউ মোডে ছবি এক্সপোর্ট হয় না — পেজটি সরাসরি ব্রাউজারে খুললে 3D ও এক্সপোর্ট দুটোই কাজ করবে।'}
+function setCamPreset(n){if(n==='front'){rotY=0;rotX=0}if(n==='angle45'){rotY=-0.7;rotX=0.25}if(n==='top'){rotY=-0.4;rotX=1.15}if(n==='side'){rotY=Math.PI/2;rotX=0.05}zoom=9;if(camera)camera.position.z=zoom;if(mainGroup)mainGroup.rotation.set(rotX,rotY,0)}
+function exportAnglePack(){if(!renderer){fallbackExportMsg();return}var angles=[['front',0,0],['angle45',-0.7,0.25],['top',-0.4,1.15],['side',Math.PI/2,0.05]];var oldY=rotY,oldX=rotX;var i=0;document.getElementById('angleMsg').textContent='⏳ ৪টি অ্যাঙ্গেলের ছবি একে একে ডাউনলোড হচ্ছে…';
+ function next(){if(i>=angles.length){rotY=oldY;rotX=oldX;if(mainGroup)mainGroup.rotation.set(rotX,rotY,0);document.getElementById('angleMsg').textContent='✅ এক্সপোর্ট প্যাক শেষ — ৪টি PNG ডাউনলোড হয়েছে (Front, 45°, Top, Side)।';return}
+  rotY=angles[i][1];rotX=angles[i][2];if(mainGroup)mainGroup.rotation.set(rotX,rotY,0);renderer.render(scene,camera);var data=renderOnce(1600,1200);var a=document.createElement('a');a.href=data;a.download='mockup-'+S.type+'-'+angles[i][0]+'.png';a.click();i++;setTimeout(next,700)}
+ next()}
+function recordVideo(){if(recording||!renderer){if(!renderer)fallbackExportMsg();return}var stream=renderer.domElement.captureStream(30);var rec;try{rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9'})}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){document.getElementById('exportMsg').textContent='এই ব্রাউজারে ভিডিও রেকর্ড সাপোর্ট নেই।';return}}var chunks=[];rec.ondataavailable=function(e){chunks.push(e.data)};recDur=(S.loop?8000:4000)/S.speed;rec.onstop=function(){recording=false;document.getElementById('vidProg').style.display='none';document.getElementById('vidBtn').textContent='🎥 Record 360° Turntable Video (WebM)';downloadBlob(new Blob(chunks,{type:'video/webm'}),'turntable-'+S.type+'-'+Date.now()+'.webm');document.getElementById('exportMsg').textContent='✅ 360° ভিডিও ডাউনলোড হয়েছে।'};recording=true;recStart=Date.now();document.getElementById('vidProg').style.display='block';document.getElementById('vidBtn').textContent='⏺️ Recording... 360° ঘুরছে';rec.start();setTimeout(function(){rec.stop()},recDur+100)}
+function resetCam(){rotY=-0.6;rotX=0.18;zoom=9;if(camera)camera.position.z=zoom;if(mainGroup)mainGroup.rotation.set(rotX,rotY,0)}
+function toggleRotate(){S.auto=!S.auto;document.getElementById('rotBtn').textContent=S.auto?'⏸️ Auto-Rotate: ON':'▶️ Auto-Rotate: OFF'}
+function toggleFullscreen(){var el=document.getElementById('vpCard');if(document.fullscreenElement){document.exitFullscreen()}else if(el.requestFullscreen){el.requestFullscreen()}}
+// ---------- Presets ----------
+function applyPreset(n){var map={coffee:{base:'#3b2314',tc:'#f5d9a8',brand:'MORNING ROAST',sub:'Premium Coffee Beans • 250g'},skincare:{base:'#e8f0e6',tc:'#1e4d2b',brand:'BOTANICA',sub:'Natural Skincare • 100ml'},spice:{base:'#b91c1c',tc:'#fff7cc',brand:'DESHI MOSHLA',sub:'Pure & Fresh • 200g'},minimal:{base:'#ffffff',tc:'#111827',brand:'YOUR BRAND',sub:'Premium Quality • Net 250g'}};var p=map[n];if(!p)return;S.faces[S.activeFace].base=p.base;if(S.activeFace==='front'){S.brand=p.brand;S.sub=p.sub;S.textCol=p.tc;document.getElementById('inpBrand').value=p.brand;document.getElementById('inpSub').value=p.sub;document.getElementById('inpTextCol').value=p.tc}delete S.art[S.activeFace];delete S.artData[S.activeFace];syncFaceUI();drawAllTex();buildMain();pushHist()}
+function applySizePreset(n){var map={soap:{t:'box',W:6,H:9,D:3},tea:{t:'box',W:8,H:12,D:5},coffeebox:{t:'box',W:9,H:14,D:6},pouch250:{t:'pouch',W:11,H:16,D:5},pouch500:{t:'pouch',W:13,H:20,D:6},snacks:{t:'packet',W:12,H:17,D:2},shopbag:{t:'bag',W:12,H:15,D:6},tote:{t:'tote',W:13,H:15,D:4},perfume:{t:'box',W:6,H:11,D:6},medicine:{t:'box',W:9,H:6,D:4}};var p=map[n];if(!p)return;S.type=p.t;S.W=p.W;S.H=p.H;S.D=p.D;document.getElementById('inpW').value=p.W;document.getElementById('inpH').value=p.H;document.getElementById('inpD').value=p.D;document.querySelectorAll('.typebtn').forEach(function(b){b.classList.toggle('active',b.dataset.type===p.t)});buildMain();pushHist()}
+function applyLightPreset(n){if(n==='soft'){S.light=1.1;setLightPos(4,7,5);ambLight.intensity=0.7;fillLight.intensity=0.4}if(n==='day'){S.light=1.7;setLightPos(6,9,3);ambLight.intensity=0.95;fillLight.intensity=0.5}if(n==='drama'){S.light=2.1;setLightPos(-6,4,2);ambLight.intensity=0.25;fillLight.intensity=0.1}if(n==='top'){S.light=1.5;setLightPos(0,10,1);ambLight.intensity=0.5;fillLight.intensity=0.25}document.getElementById('inpLight').value=S.light;setTxt('liVal',S.light);if(dirLight)dirLight.intensity=S.light;updateTitles();pushHist()}
+function setLightPos(x,y,z){if(dirLight)dirLight.position.set(x,y,z)}
+var BG_PRESETS=[['#d9c69c','studio','Studio Beige'],['#ffffff','white','Pure White'],['#dbeafe','studio','Soft Blue'],['#fde68a','solid','Warm Yellow'],['#1f2937','dark','Dark Studio'],['#14532d','solid','Deep Green'],['#7f1d1d','solid','Deep Red'],['#fbcfe8','studio','Soft Pink'],['#111827','solid','Charcoal'],['#e0e7ff','studio','Lavender Mist']];
+function buildBgGallery(){var g=document.getElementById('bgGallery');BG_PRESETS.forEach(function(p){var b=document.createElement('button');b.className='swatch';b.title=p[2];b.style.background=p[0];b.onclick=function(){S.bgColor=p[0];S.bgMode=p[1];document.getElementById('inpBg').value=p[0];document.getElementById('selBg').value=p[1];applyBg();pushHist()};g.appendChild(b)})}
+// ---------- Text / codes ----------
+function escH(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function renderTextList(){var el=document.getElementById('textList');if(!el)return;el.innerHTML=(S.texts||[]).map(function(t,i){return '<div class="textrow"><span>['+FACE_LABEL[t.face]+'] '+escH(t.text)+'</span><button class="chip" onclick="removeText('+i+')">✕</button></div>'}).join('')}
+function addTextOverlay(){var v=document.getElementById('inpOvText').value.trim();if(!v){alertMsg('আগে লেখাটি লিখুন।');return}S.texts.push({text:v,size:parseInt(document.getElementById('inpOvSize').value),color:document.getElementById('inpOvColor').value,bold:document.getElementById('chkOvBold').checked,x:parseInt(document.getElementById('inpOvX').value),y:parseInt(document.getElementById('inpOvY').value),face:S.activeFace});drawTexFace(S.activeFace);if(renderer)buildMain();renderTextList();pushHist()}
+function removeText(i){var f=S.texts[i].face;S.texts.splice(i,1);drawTexFace(f);if(renderer)buildMain();renderTextList();pushHist()}
+function alertMsg(m){document.getElementById('exportMsg').textContent=m}
+function applyBarcode(){var v=document.getElementById('inpBarcode').value.trim()||'8901234567890';S.barcode={value:v,face:document.getElementById('selBarcodeFace').value};drawTexFace(S.barcode.face);if(renderer)buildMain();pushHist();alertMsg('✅ বারকোড '+S.barcode.face+' ফেসে বসেছে।')}
+function applyQR(){var v=document.getElementById('inpQR').value.trim();if(!v)return;S.qrText=v;S.qr={face:document.getElementById('selQRFace').value};var host=document.getElementById('qrHost');host.innerHTML='';qrImg=null;
+ try{new QRCode(host,{text:v,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});setTimeout(function(){var img=host.querySelector('img');var cv=host.querySelector('canvas');var src=img&&img.src?img:(cv?cv:null);if(src){var im=new Image();im.onload=function(){qrImg=im;drawTexFace(S.qr.face);if(renderer)buildMain()};if(typeof src==='string')im.src=src;else im.src=cv.toDataURL('image/png')}else{drawTexFace(S.qr.face);if(renderer)buildMain()}pushHist();alertMsg('✅ QR কোড '+S.qr.face+' ফেসে বসেছে।')},350)}catch(e){drawTexFace(S.qr.face);if(renderer)buildMain();alertMsg('QR তৈরি করা যায়নি — লিংকটি আবার লিখে চেষ্টা করুন।')}}
+function clearCodes(){var fb=S.barcode?S.barcode.face:null,fq=S.qr?S.qr.face:null;S.barcode=null;S.qr=null;qrImg=null;if(fb)drawTexFace(fb);if(fq)drawTexFace(fq);if(renderer)buildMain();pushHist()}
+function clearFaceArt(){delete S.art[S.activeFace];delete S.artData[S.activeFace];hideQuality();drawTexFace(S.activeFace);if(renderer)buildMain();pushHist()}
+function copyFaceToAll(){var d=S.artData[S.activeFace];if(!d){alertMsg('এই ফেসে কোনো ডিজাইন নেই।');return}FACES.forEach(function(f){if(f!==S.activeFace){S.artData[f]=d}});reloadArtImages(function(){drawAllTex();if(renderer)buildMain();pushHist();alertMsg('✅ ডিজাইনটি সব ফেসে বসানো হয়েছে।')})}
+function applyBaseToAll(){var b=faceBase(S.activeFace);FACES.forEach(function(f){S.faces[f].base=b});drawAllTex();if(renderer)buildMain();pushHist()}
+function hideQuality(){document.getElementById('qualityWarn').style.display='none';document.getElementById('qualityOk').style.display='none'}
+function checkQuality(img){var wEl=document.getElementById('qualityWarn'),oEl=document.getElementById('qualityOk');var need=Math.round(S.W/2.54*300);
+ if(img.width<800||img.height<800){wEl.style.display='block';oEl.style.display='none';wEl.textContent='⚠️ কম রেজোলিউশন সতর্কতা: ছবিটি মাত্র '+img.width+'×'+img.height+'px — এই সাইজের প্যাকেজে প্রিন্টে ঝাপসা হতে পারে। প্রিন্টের জন্য অন্তত '+need+'px চওড়া (300 DPI) ছবি ব্যবহার করুন। স্ক্রিন প্রেজেন্টেশনে সমস্যা হবে না।'}
+ else{wEl.style.display='none';oEl.style.display='block';oEl.textContent='✅ ছবির রেজোলিউশন ভালো: '+img.width+'×'+img.height+'px — প্রিন্টের জন্যও চলনসই।'}}
+function reloadArtImages(cb){var keys=Object.keys(S.artData||{});if(!keys.length){if(cb)cb();return}var left=keys.length;keys.forEach(function(f){var im=new Image();im.onload=function(){S.art[f]=im;left--;if(left===0&&cb)cb()};im.onerror=function(){left--;if(left===0&&cb)cb()};im.src=S.artData[f]})}
+function syncFaceUI(){document.getElementById('faceUploadTitle').textContent=FACE_LABEL[S.activeFace]+' ফেসের ডিজাইন আপলোড করো';setTxt('faceBaseName',FACE_LABEL[S.activeFace]);document.getElementById('inpFaceBase').value=faceBase(S.activeFace);document.querySelectorAll('#faceChips .chip').forEach(function(ch){ch.classList.toggle('active',ch.dataset.face===S.activeFace)});updateTitles()}
+// ---------- History / Project ----------
+function snapshot(){var c=JSON.parse(JSON.stringify(S));delete c.art;return JSON.stringify(c)}
+function pushHist(){if(suppressHist)return;clearTimeout(histTimer);histTimer=setTimeout(function(){var sn=snapshot();if(hist[histIdx]===sn)return;hist=hist.slice(0,histIdx+1);hist.push(sn);if(hist.length>40)hist.shift();histIdx=hist.length-1},350)}
+function restoreSnapshot(sn){suppressHist=true;var data=JSON.parse(sn);var keepArt=S.artData;S=Object.assign(defaultState(),data);S.art={};S.artData=data.artData||{};reloadArtImages(function(){syncAllControls();drawAllTex();if(renderer){buildMain();applyBg();if(dirLight)dirLight.intensity=S.light;if(ground)ground.material.opacity=S.shadow/100}renderTextList();renderSceneList();suppressHist=false})}
+function doUndo(){if(histIdx>0){histIdx--;restoreSnapshot(hist[histIdx])}}
+function doRedo(){if(histIdx<hist.length-1){histIdx++;restoreSnapshot(hist[histIdx])}}
+function resetDesign(){if(!confirmInPage())return;suppressHist=false;var nm=S.projName;S=defaultState();S.projName=nm;S.art={};qrImg=null;clearSceneSilent();syncAllControls();drawAllTex();if(renderer){buildMain();applyBg()}renderTextList();hideQuality();pushHist();alertMsg('✅ ডিজাইন রিসেট হয়েছে।')}
+function confirmInPage(){return true}
+function clearSceneSilent(){sceneItems.forEach(function(it){if(extrasGroup)extrasGroup.remove(it.mesh)});sceneItems=[];selSceneIdx=-1}
+function syncAllControls(){document.getElementById('inpW').value=S.W;document.getElementById('inpH').value=S.H;document.getElementById('inpD').value=S.D;document.getElementById('inpBrand').value=S.brand;document.getElementById('inpSub').value=S.sub;document.getElementById('inpTextCol').value=S.textCol;document.getElementById('inpScale').value=S.scale;document.getElementById('inpX').value=S.x;document.getElementById('inpY').value=S.y;document.getElementById('inpRot').value=S.rot;document.getElementById('inpLight').value=S.light;document.getElementById('inpShadow').value=S.shadow;document.getElementById('inpFloor').value=S.floorRef;document.getElementById('inpBg').value=S.bgColor;document.getElementById('selBg').value=S.bgMode==='image'?'studio':S.bgMode;document.getElementById('selUnit').value=S.unit;document.getElementById('inpProjName').value=S.projName;document.getElementById('chkPattern').checked=!!S.pattern;document.getElementById('inpRepeat').value=S.repeat;document.getElementById('inpSpeed').value=S.speed;document.getElementById('chkLoop').checked=!!S.loop;setTxt('scVal',S.scale+'%');setTxt('xVal',S.x+'%');setTxt('yVal',S.y+'%');setTxt('rVal',S.rot+'°');setTxt('liVal',S.light);setTxt('shVal',S.shadow+'%');setTxt('flVal',S.floorRef+'%');setTxt('repVal',S.repeat+' × '+S.repeat);setTxt('spdVal',S.speed.toFixed(1)+'×');document.querySelectorAll('.typebtn').forEach(function(b){b.classList.toggle('active',b.dataset.type===S.type)});document.querySelectorAll('#matChips .chip').forEach(function(b){b.classList.toggle('active',b.dataset.mat===S.mat)});syncFaceUI();if(S.qrText)document.getElementById('inpQR').value=S.qrText;if(S.barcode)document.getElementById('inpBarcode').value=S.barcode.value}
+function saveProject(){S.projName=document.getElementById('inpProjName').value||'My Packaging Project';try{var all={};try{all=JSON.parse(localStorage.getItem('pkgStudioProjects')||'{}')}catch(e){all={}}all[S.projName]={savedAt:Date.now(),data:JSON.parse(snapshot())};localStorage.setItem('pkgStudioProjects',JSON.stringify(all));document.getElementById('projMsg').textContent='✅ "'+S.projName+'" সেভ হয়েছে ('+new Date().toLocaleString()+')। একই ব্রাউজারে লোড বাটনে আবার খোলা যাবে।'}catch(e){document.getElementById('projMsg').textContent='⚠️ ব্রাউজারের জায়গা শেষ — ছবি বড় হলে সেভ নাও হতে পারে। JSON এক্সপোর্ট করে ফাইল হিসেবে রেখে দিন।'}}
+function loadProject(){var name=document.getElementById('inpProjName').value;try{var all=JSON.parse(localStorage.getItem('pkgStudioProjects')||'{}');var names=Object.keys(all);if(!names.length){document.getElementById('projMsg').textContent='এই ব্রাউজারে এখনো কোনো সেভ করা প্রজেক্ট নেই।';return}var key=all[name]?name:names[names.length-1];restoreSnapshot(JSON.stringify(all[key].data));document.getElementById('projMsg').textContent='✅ "'+key+'" লোড হয়েছে।'}catch(e){document.getElementById('projMsg').textContent='লোড করা যায়নি — সেভ করা ডেটা পাওয়া যায়নি।'}}
+function exportProjectJSON(){S.projName=document.getElementById('inpProjName').value||'project';downloadBlob(new Blob([snapshot()],{type:'application/json'}),(S.projName||'project').replace(/\s+/g,'-')+'.json');document.getElementById('projMsg').textContent='✅ প্রজেক্ট JSON ডাউনলোড হয়েছে — এই ফাইলটি রেখে দিলে যেকোনো সময় ইমপোর্ট করে কাজ আবার খোলা যাবে।'}
+// ---------- Fallback 2D ----------
+function drawFallback(){var fb=document.getElementById('fallback2d');fb.style.display='flex';var cv=document.getElementById('fallbackCanvas'),c=cv.getContext('2d');c.clearRect(0,0,640,520);var bx=170,by=90,bw=280,bh=300,dep=70;c.fillStyle='#c2ab84';c.beginPath();c.moveTo(bx+bw,by);c.lineTo(bx+bw+dep,by-dep+30);c.lineTo(bx+bw+dep,by+bh-dep+30);c.lineTo(bx+bw,by+bh);c.closePath();c.fill();c.strokeStyle='#7a6a4f';c.stroke();c.fillStyle='#e9dcbc';c.beginPath();c.moveTo(bx,by);c.lineTo(bx+dep,by-dep+30);c.lineTo(bx+bw+dep,by-dep+30);c.lineTo(bx+bw,by);c.closePath();c.fill();c.stroke();c.fillStyle=faceBase('front');c.fillRect(bx,by,bw,bh);c.strokeStyle='#7a6a4f';c.strokeRect(bx,by,bw,bh);var art=S.art.front;if(art){c.drawImage(art,bx+40,by+30,200,150)}c.fillStyle=S.textCol;c.textAlign='center';c.font='800 28px sans-serif';c.fillText((S.brand||'').slice(0,16),bx+bw/2,by+225);c.font='400 15px sans-serif';c.globalAlpha=.7;c.fillText(S.sub,bx+bw/2,by+252);c.globalAlpha=1;c.font='600 13px sans-serif';c.fillStyle='#555';c.fillText(S.type.toUpperCase()+' • '+S.W+' × '+S.H+' × '+S.D+' cm • Face: '+FACE_LABEL[S.activeFace],bx+bw/2,by+bh+36)}
+// ---------- Events ----------
+document.querySelectorAll('.typebtn').forEach(function(b){b.onclick=function(){document.querySelectorAll('.typebtn').forEach(function(x){x.classList.remove('active')});b.classList.add('active');S.type=b.dataset.type;buildMain();pushHist()}});
+document.querySelectorAll('#matChips .chip').forEach(function(b){b.onclick=function(){document.querySelectorAll('#matChips .chip').forEach(function(x){x.classList.remove('active')});b.classList.add('active');S.mat=b.dataset.mat;drawAllTex();buildMain();pushHist()}});
+document.querySelectorAll('#faceChips .chip').forEach(function(b){b.onclick=function(){S.activeFace=b.dataset.face;syncFaceUI()}});
+function bind(id,key,labelId,fmt,after){var el=document.getElementById(id);if(!el)return;el.addEventListener('input',function(){var v=parseFloat(el.value);S[key]=v;if(labelId)setTxt(labelId,fmt(v));if(after)after();pushHist()})}
+bind('inpW','W','wVal',function(v){return v+' cm'},function(){if(renderer)buildMain();else{drawDieline()}});
+bind('inpH','H','hVal',function(v){return v+' cm'},function(){if(renderer)buildMain();else drawDieline()});
+bind('inpD','D','dVal',function(v){return v+' cm'},function(){if(renderer)buildMain();else drawDieline()});
+bind('inpScale','scale','scVal',function(v){return v+'%'},function(){drawAllTex()});
+bind('inpX','x','xVal',function(v){return v+'%'},function(){drawAllTex()});
+bind('inpY','y','yVal',function(v){return v+'%'},function(){drawAllTex()});
+bind('inpRot','rot','rVal',function(v){return v+'°'},function(){drawAllTex()});
+bind('inpLight','light','liVal',function(v){return v},function(){if(dirLight)dirLight.intensity=S.light;updateTitles()});
+bind('inpShadow','shadow','shVal',function(v){return v+'%'},function(){if(ground)ground.material.opacity=S.shadow/100});
+bind('inpFloor','floorRef','flVal',function(v){return v+'%'},function(){if(floorDisc){floorDisc.material.roughness=1-S.floorRef/130;floorDisc.material.metalness=S.floorRef/200}});
+bind('inpRepeat','repeat','repVal',function(v){return v+' × '+v},function(){drawAllTex()});
+bind('inpSpeed','speed','spdVal',function(v){return v.toFixed(1)+'×'},null);
+bind('inpOvSize','_ov','ovSizeVal',function(v){return v},null);S._ov=64;
+document.getElementById('inpOvX').addEventListener('input',function(e){setTxt('ovXVal',e.target.value+'%')});
+document.getElementById('inpOvY').addEventListener('input',function(e){setTxt('ovYVal',e.target.value+'%')});
+document.getElementById('inpBrand').addEventListener('input',function(e){S.brand=e.target.value;drawTexFace('front');pushHist()});
+document.getElementById('inpSub').addEventListener('input',function(e){S.sub=e.target.value;drawTexFace('front');pushHist()});
+document.getElementById('inpTextCol').addEventListener('input',function(e){S.textCol=e.target.value;drawTexFace('front');pushHist()});
+document.getElementById('inpFaceBase').addEventListener('input',function(e){S.faces[S.activeFace].base=e.target.value;drawTexFace(S.activeFace);if(renderer)buildMain();pushHist()});
+document.getElementById('inpBg').addEventListener('input',function(e){S.bgColor=e.target.value;if(S.bgMode!=='image')applyBg();pushHist()});
+document.getElementById('selBg').addEventListener('change',function(e){S.bgMode=e.target.value;applyBg();pushHist()});
+document.getElementById('selUnit').addEventListener('change',function(e){S.unit=e.target.value;drawDieline();pushHist()});
+document.getElementById('chkShadow').addEventListener('change',function(e){if(ground)ground.visible=e.target.checked;if(floorDisc)floorDisc.visible=e.target.checked});
+document.getElementById('chkPattern').addEventListener('change',function(e){S.pattern=e.target.checked;drawAllTex();pushHist()});
+document.getElementById('chkLoop').addEventListener('change',function(e){S.loop=e.target.checked;pushHist()});
+document.getElementById('fileArt').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){S.artData[S.activeFace]=r.result;var img=new Image();img.onload=function(){S.art[S.activeFace]=img;checkQuality(img);drawTexFace(S.activeFace);if(renderer)buildMain();pushHist()};img.src=r.result};r.readAsDataURL(f)});
+document.getElementById('fileBg').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){S.bgImgData=r.result;S.bgMode='image';document.getElementById('selBg').value='image';applyBg();pushHist()};r.readAsDataURL(f)});
+document.getElementById('fileProj').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{restoreSnapshot(r.result);document.getElementById('projMsg').textContent='✅ প্রজেক্ট ইমপোর্ট হয়েছে।'}catch(err){document.getElementById('projMsg').textContent='⚠️ এই ফাইলটি পড়া যায়নি — সঠিক প্রজেক্ট JSON ফাইল বেছে নিন।'}};r.readAsText(f)});
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();doRedo()}});
+buildBgGallery();renderSceneList();renderTextList();syncFaceUI();
+try{if(typeof THREE==='undefined')throw new Error('no three');init3D();pushHist()}catch(e){var cv2=document.createElement('canvas');cv2.width=1024;cv2.height=1024;FACES.forEach(function(f){texCanvasMap[f]=cv2});drawFallback();drawDieline();updateTitles()}
+setInterval(function(){if(document.getElementById('fallback2d').style.display==='flex'){drawFallback();drawDieline()}},1500);
+</script>
+<script>
+/* ================= Server edition: login gate + cloud projects ================= */
+var PKG_TOKEN_KEY='pkgStudioToken';
+var gateMode='login';
+function pkgToken(){try{return localStorage.getItem(PKG_TOKEN_KEY)||''}catch(e){return ''}}
+function pkgSetToken(t){try{if(t)localStorage.setItem(PKG_TOKEN_KEY,t);else localStorage.removeItem(PKG_TOKEN_KEY)}catch(e){}}
+function pkgHeaders(){return {'Content-Type':'application/json','Authorization':'Bearer '+pkgToken()}}
+async function pkgApi(path,opts){
+  var r=await fetch(path,opts||{});
+  var data={}; try{data=await r.json()}catch(e){}
+  if(r.status===401){showGate('আপনার লগইনের মেয়াদ শেষ — আবার লগইন করুন।');throw new Error('unauthorized')}
+  if(!r.ok)throw new Error(data.message||('সার্ভার এরর '+r.status));
+  return data;
+}
+function showGate(msg){
+  var g=document.getElementById('loginGate'); if(g)g.style.display='flex';
+  document.body.classList.add('gate-locked');
+  var bar=document.getElementById('accountBar'); if(bar)bar.style.display='none';
+  if(msg)document.getElementById('gateMsg').textContent=msg;
+}
+function hideGate(user){
+  var g=document.getElementById('loginGate'); if(g)g.style.display='none';
+  document.body.classList.remove('gate-locked');
+  var bar=document.getElementById('accountBar');
+  if(bar&&user){bar.style.display='flex';document.getElementById('accName').textContent=user.username?('@'+user.username):user.email}
+  cloudRefresh();
+}
+function gateSwitchMode(mode){
+  gateMode=mode;
+  document.getElementById('gateNameWrap').style.display=(mode==='register')?'block':'none';
+  document.getElementById('gateTitle').textContent=(mode==='register')?'রেজিস্টার করুন':'লগইন করুন';
+  document.getElementById('gateSubmit').textContent=(mode==='register')?'রেজিস্টার':'লগইন';
+  document.getElementById('gatePassword').setAttribute('autocomplete',(mode==='register')?'new-password':'current-password');
+  document.getElementById('gateSwitch').innerHTML=(mode==='register')
+    ?'আগেই অ্যাকাউন্ট আছে? <a onclick="gateSwitchMode(\'login\')">লগইন করুন</a>'
+    :'অ্যাকাউন্ট নেই? <a onclick="gateSwitchMode(\'register\')">রেজিস্টার করুন</a>';
+  document.getElementById('gateMsg').textContent='';
+}
+async function gateSubmitForm(){
+  var identifier=document.getElementById('gateIdentifier').value.trim();
+  var password=document.getElementById('gatePassword').value;
+  var msg=document.getElementById('gateMsg');
+  if(!identifier||!password){msg.textContent='ইউজারনেম/জিমেইল আর পাসওয়ার্ড দুটোই দিন।';return}
+  var body={identifier:identifier,password:password};
+  if(gateMode==='register'){
+    var name=document.getElementById('gateName').value.trim();
+    if(!name){msg.textContent='রেজিস্টারের জন্য আপনার নাম লিখুন।';return}
+    body.name=name;
+  }
+  msg.textContent='';
+  var btn=document.getElementById('gateSubmit'); btn.disabled=true;
+  try{
+    var r=await fetch(gateMode==='register'?'/api/register':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    var data={}; try{data=await r.json()}catch(e){}
+    if(!r.ok)throw new Error(data.message||'লগইন হয়নি — আবার চেষ্টা করুন।');
+    pkgSetToken(data.token);
+    hideGate(data.user);
+  }catch(e){ msg.textContent=e.message||'সার্ভারে সংযোগ যাচ্ছে না।'; }
+  btn.disabled=false;
+}
+async function doLogout(){
+  try{await fetch('/api/logout',{method:'POST',headers:pkgHeaders()})}catch(e){}
+  pkgSetToken('');
+  showGate('');
+}
+document.getElementById('gatePassword').addEventListener('keydown',function(e){if(e.key==='Enter')gateSubmitForm()});
+document.getElementById('gateIdentifier').addEventListener('keydown',function(e){if(e.key==='Enter')gateSubmitForm()});
+(async function pkgGateBoot(){
+  var t=pkgToken();
+  if(!t){showGate('');return}
+  try{
+    var r=await fetch('/api/me',{headers:pkgHeaders()});
+    if(!r.ok)throw new Error('bad');
+    var data=await r.json();
+    hideGate(data.user);
+  }catch(e){ pkgSetToken(''); showGate(''); }
+})();
+/* ---- cloud projects (studio state = snapshot() / restoreSnapshot()) ---- */
+function cloudMsg(t){var el=document.getElementById('cloudMsg');if(el)el.textContent=t}
+async function cloudRefresh(){
+  var sel=document.getElementById('cloudList'); if(!sel||!pkgToken())return;
+  try{
+    var data=await pkgApi('/api/projects',{headers:pkgHeaders()});
+    sel.innerHTML='';
+    if(!data.projects.length){var o=document.createElement('option');o.value='';o.textContent='(ক্লাউডে কোনো প্রজেক্ট নেই)';sel.appendChild(o);return}
+    data.projects.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=p.name+' — '+new Date(p.updatedAt).toLocaleString();sel.appendChild(o)});
+  }catch(e){ cloudMsg('তালিকা আনা যায়নি: '+(e.message||'')); }
+}
+async function cloudSave(){
+  var name=(document.getElementById('inpProjName').value||'My Packaging Project').trim();
+  if(typeof snapshot!=='function'){cloudMsg('স্টুডিও এখনো তৈরি হয়নি — একটু পরে আবার চেষ্টা করুন।');return}
+  cloudMsg('ক্লাউডে সেভ হচ্ছে…');
+  try{
+    S.projName=name;
+    var data=await pkgApi('/api/projects',{method:'POST',headers:pkgHeaders(),body:JSON.stringify({name:name,state:JSON.parse(snapshot())})});
+    cloudMsg('"'+data.project.name+'" ক্লাউডে সেভ হয়েছে।');
+    cloudRefresh();
+  }catch(e){ cloudMsg('সেভ হয়নি: '+(e.message||'')); }
+}
+async function cloudLoad(){
+  var sel=document.getElementById('cloudList'); var id=sel?sel.value:'';
+  if(!id){cloudMsg('আগে তালিকা থেকে একটা প্রজেক্ট বেছে নিন।');return}
+  cloudMsg('লোড হচ্ছে…');
+  try{
+    var data=await pkgApi('/api/projects/'+encodeURIComponent(id),{headers:pkgHeaders()});
+    restoreSnapshot(JSON.stringify(data.project.state));
+    cloudMsg('"'+data.project.name+'" লোড হয়েছে।');
+  }catch(e){ cloudMsg('লোড হয়নি: '+(e.message||'')); }
+}
+async function cloudDelete(){
+  var sel=document.getElementById('cloudList'); var id=sel?sel.value:'';
+  if(!id){cloudMsg('আগে তালিকা থেকে একটা প্রজেক্ট বেছে নিন।');return}
+  var label=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].textContent:id;
+  if(!window.confirm('"'+label+'" মুছে ফেলবেন?'))return;
+  try{
+    await pkgApi('/api/projects/'+encodeURIComponent(id),{method:'DELETE',headers:pkgHeaders()});
+    cloudMsg('প্রজেক্ট মুছে ফেলা হয়েছে।');
+    cloudRefresh();
+  }catch(e){ cloudMsg('মোছা যায়নি: '+(e.message||'')); }
+}
+</script>
+</body>
+</html>
