@@ -96,6 +96,9 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}th,td{p
 @media(prefers-color-scheme:dark){#loginGate .gate-sub{color:#a8a09a}}
 #loginGate label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
 #loginGate input{width:100%;padding:10px 12px;border:1px solid #bfa87c;border-radius:10px;background:transparent;color:inherit;min-height:44px}
+#loginGate .gate-passwrap{position:relative}
+#loginGate .gate-passwrap input{padding-right:56px}
+#loginGate .gate-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;cursor:pointer;font-size:13px;font-weight:700;color:#0b6b62;padding:8px;min-height:36px}
 #loginGate .gate-btn{width:100%;margin-top:18px;background:#e8490f;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;min-height:48px}
 #loginGate .gate-switch{margin-top:14px;text-align:center;font-size:14px}
 #loginGate .gate-switch a{color:#0b6b62;font-weight:700;cursor:pointer;text-decoration:underline}
@@ -117,7 +120,10 @@ body.gate-locked{overflow:hidden}
     <label for="gateIdentifier">ইউজারনেম অথবা জিমেইল</label>
     <input type="text" id="gateIdentifier" autocomplete="username" placeholder="ইউজারনেম (a-z, 0-9, _) অথবা জিমেইল">
     <label for="gatePassword">পাসওয়ার্ড</label>
+    <div class="gate-passwrap">
     <input type="password" id="gatePassword" autocomplete="current-password" placeholder="কমপক্ষে ৬ অক্ষর">
+    <button type="button" class="gate-eye" id="gateEye" onclick="gateTogglePass()" aria-label="পাসওয়ার্ড দেখান বা লুকান">দেখান</button>
+    </div>
     <p class="gate-msg" id="gateMsg"></p>
     <button class="gate-btn" id="gateSubmit" onclick="gateSubmitForm()">লগইন</button>
     <p class="gate-switch" id="gateSwitch">অ্যাকাউন্ট নেই? <a onclick="gateSwitchMode('register')">রেজিস্টার করুন</a></p>
@@ -131,10 +137,10 @@ body.gate-locked{overflow:hidden}
 </div>
 <div class="auth-box">
 <nav class="auth-actions" aria-label="অ্যাকাউন্ট">
-<a class="auth-login" href="https://musebd.com/wp-login.php" target="_blank" rel="noopener">লগইন</a>
-<a class="auth-register" href="https://musebd.com/wp-login.php?action=register" target="_blank" rel="noopener">রেজিস্টার</a>
+<a class="auth-login" href="#" onclick="showGate('');gateSwitchMode('login');return false">লগইন</a>
+<a class="auth-register" href="#" onclick="showGate('');gateSwitchMode('register');return false">রেজিস্টার</a>
 </nav>
-<p class="auth-note">লগইন পেজটি নতুন ট্যাবে খুলবে</p>
+<p class="auth-note">লগইন / রেজিস্টার এই অ্যাপের ভেতরেই হবে — অন্য কোনো সাইটে যাবে না</p>
 </div>
 </div></header>
 
@@ -314,8 +320,8 @@ body.gate-locked{overflow:hidden}
 <div class="grid2">
 <div class="card"><h2>🔑 সার্ভিসটি কীভাবে ব্যবহার করবেন</h2>
 <ul>
-<li><b>ধাপ ১ — রেজিস্টার:</b> উপরের <b>রেজিস্টার</b> বাটনে গিয়ে musebd.com-এ অ্যাকাউন্ট খুলুন।</li>
-<li><b>ধাপ ২ — লগইন:</b> উপরের <b>লগইন</b> বাটনে গিয়ে নিজের অ্যাকাউন্টে লগইন করুন।</li>
+<li><b>ধাপ ১ — রেজিস্টার:</b> এই অ্যাপেরই <b>রেজিস্টার</b> পর্দায় নাম, ইউজারনেম/জিমেইল আর পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলুন। পাসওয়ার্ড ঠিক লিখেছেন কিনা দেখতে পাসওয়ার্ড ঘরের পাশের <b>দেখান</b> বাটনে চাপ দিন।</li>
+<li><b>ধাপ ২ — লগইন:</b> একই অ্যাপের <b>লগইন</b> পর্দায় ওই একই ইউজারনেম/জিমেইল আর পাসওয়ার্ড দিয়ে লগইন করুন। অন্য কোনো সাইটে (যেমন WordPress-এ) লগইন করতে যাবেন না — ওখানে এই অ্যাকাউন্ট চলবে না।</li>
 <li><b>ধাপ ৩ — স্টুডিও ব্যবহার:</b> প্যাকেজ বেছে ফেস অনুযায়ী ডিজাইন, টেক্সট, বারকোড/QR বসান; সাইজ প্রিসেট, ফিনিশ ও লাইটিং বদলান। কাজের মাঝে প্রজেক্ট সেভ করে রাখুন।</li>
 <li><b>ধাপ ৪ — ডাউনলোড:</b> ডায়লাইন (SVG/PDF), ছবি (PNG/JPG), ৪-অ্যাঙ্গেল প্যাক ও 360° ভিডিও সরাসরি ডাউনলোড করে নিন।</li>
 <li>এই টুলটি <b>সার্ভিস হিসেবে</b> দেওয়া হয় — আলাদা কোনো সেটআপ লাগে না, ওয়েবসাইটে লগইন করেই পুরো সার্ভিস ব্যবহার করা যায়।</li>
@@ -332,7 +338,7 @@ body.gate-locked{overflow:hidden}
 <h2 style="color:#fff">এক নজরে সার্ভিসটি</h2>
 <p style="color:#ddd">"Packaging 3D Mockup Studio একটি সার্ভিস — ওয়েবসাইটে রেজিস্টার করে লগইন করলেই বক্স, ব্যাগ, পাউচ ও প্যাকেটের 3D মকআপ বানানো, প্রতিটা ফেসে আলাদা ডিজাইন, টেক্সট, বারকোড ও QR বসানো, সাইজ বদলে ডায়লাইন ডাউনলোড করা, প্রজেক্ট সেভ রেখে আবার খোলা, আর হাই-রেজ ছবি ও 360° ভিডিও এক্সপোর্ট করা যাবে। শুধু ভাঁজ-পড়া পাউচের ফটো-রিয়েলিস্টিক মডেল, AI লাইফস্টাইল ব্যাকগ্রাউন্ড ও PSD স্মার্ট-অবজেক্ট এই সার্ভিসে নেই — প্রয়োজনে সেগুলোর জন্য আলাদা ব্যবস্থা করে দেওয়া হবে।"</p>
 </div>
-<p class="small" style="text-align:center;padding:10px">সার্ভিসটি ব্যবহার করতে উপরের লগইন / রেজিস্টার বাটন ব্যবহার করুন।</p>
+<p class="small" style="text-align:center;padding:10px">সার্ভিসটি ব্যবহার করতে এই অ্যাপের ভেতরের লগইন / রেজিস্টার পর্দা ব্যবহার করুন।</p>
 </div>
 <div id="qrHost" style="position:absolute;left:-9999px;top:-9999px;width:200px;height:200px;background:#fff"></div>
 
@@ -588,6 +594,13 @@ function hideGate(user){
   var bar=document.getElementById('accountBar');
   if(bar&&user){bar.style.display='flex';document.getElementById('accName').textContent=user.username?('@'+user.username):user.email}
   cloudRefresh();
+}
+function gateTogglePass(){
+  var inp=document.getElementById('gatePassword'); var btn=document.getElementById('gateEye');
+  if(!inp)return;
+  var show=inp.type==='password';
+  inp.type=show?'text':'password';
+  if(btn)btn.textContent=show?'লুকান':'দেখান';
 }
 function gateSwitchMode(mode){
   gateMode=mode;
